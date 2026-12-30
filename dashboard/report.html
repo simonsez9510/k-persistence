@@ -1,0 +1,949 @@
+<!doctype html>
+<!--
+발표 엔진과 기본 스타일: Design Diversity (deck-scrolly-brief), 아래 MIT 라이선스에 따라 사용.
+
+MIT License
+
+Copyright (c) 2026 Design Diversity contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+—-
+
+Scope of this license
+
+This MIT License applies to the materials this repository distributes: the
+design specifications (prompt.md), design tokens (tokens.json), and
+documentation. It does NOT extend to original visual assets, trademarks, or
+proprietary design systems referenced by individual packs. Each design pack is
+a specification of visual principles learned from public design systems and
+styles; it does not redistribute any product's trademark, logo, or proprietary
+asset. The sources each pack learned from are listed in that pack's meta.yaml,
+and those original assets remain under their respective licenses.
+-->
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>K값은 같은 지역에서 반복되는가 - 보고서 슬라이드</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style id="deck-base">
+/*! deck_base.css v1.0 · design-diversity 'HTML 발표' 공통 엔진 CSS · 2026-11-28
+ * <style id="deck-base">에 그대로 인라인한다(수정 금지). 팩 CSS는 그 뒤 <style>에서 덮어쓴다.
+ * 팩이 :root에서 재정의하는 변수
+ *   --deck-letterbox 레터박스 · --deck-ui-fg 장 번호·진행 막대 색 · --deck-accent 그리드 선택 테두리 · --deck-focus 포커스 링
+ *   --deck-dur / --deck-ease 장 전환 · --deck-step-dur 기본 빌드 페이드 · --deck-ui-font 장 번호 글꼴
+ *   --deck-panel-bg / --deck-panel-fg / --deck-panel-w 발표자 보기 · --deck-grid-bg 그리드 바탕
+ * 단계 요소의 기본 페이드는 :where()라 특이성이 0이다. 팩 규칙이 언제나 이기므로 단계 요소에 opacity를 직접 주지 않는다.
+ */
+:root{--deck-letterbox:#0b0b0c;--deck-ui-fg:currentColor;--deck-accent:#ffd21f;--deck-focus:#ffd21f;--deck-dur:.42s;--deck-ease:cubic-bezier(.2,.7,.2,1);--deck-step-dur:.45s;--deck-ui-font:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;--deck-panel-bg:#141414;--deck-panel-fg:#ececec;--deck-panel-w:400px;--deck-grid-bg:#0b0b0c}
+html,body{margin:0;height:100%}
+body{background:var(--deck-letterbox);overflow:hidden}
+.deck{position:absolute;left:var(--deck-cx,50%);top:50%;width:1600px;height:900px;transform:translate(-50%,-50%) scale(var(--deck-scale,1));transform-origin:50% 50%;overflow:hidden}
+.slide{position:absolute;left:0;top:0;width:1600px;height:900px;box-sizing:border-box;overflow:hidden;opacity:0;visibility:hidden;transition:opacity var(--deck-dur) var(--deck-ease),visibility 0s linear var(--deck-dur)}
+.slide.is-active{opacity:1;visibility:visible;transition:opacity var(--deck-dur) var(--deck-ease),visibility 0s}
+.slide>.notes{display:none}
+:where(.slide [data-step]:not([data-build=custom])){opacity:0;transition:opacity var(--deck-step-dur) var(--deck-ease)}
+:where(.slide [data-step].on:not([data-build=custom])){opacity:1}
+.deck-num{position:absolute;right:48px;bottom:30px;z-index:5;font:500 14px/1 var(--deck-ui-font);letter-spacing:.08em;color:var(--deck-ui-fg);opacity:.6;pointer-events:none}
+.deck-ui{position:absolute;left:0;right:0;bottom:0;z-index:20;color:var(--deck-ui-fg);pointer-events:none}
+.deck-progress{position:absolute;left:0;right:0;bottom:0;height:4px}
+.deck-progress i{display:block;width:0;height:100%;background:currentColor;opacity:.45;transition:width .5s var(--deck-ease)}
+.deck-goto{position:absolute;left:48px;bottom:22px;padding:6px 12px;font:600 18px/1.2 var(--deck-ui-font);background:var(--deck-panel-bg);color:var(--deck-panel-fg);opacity:0;transition:opacity .15s}
+.deck-goto.on{opacity:1}
+.deck-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.deck :focus-visible,.deck-panel :focus-visible{outline:3px solid var(--deck-focus);outline-offset:3px}
+.deck-black .deck{visibility:hidden}
+/* G — 그리드 */
+.deck.is-grid{background:var(--deck-grid-bg)}
+.deck.is-grid .slide{opacity:1;visibility:visible;transform-origin:0 0;cursor:pointer;transition:opacity .25s}
+.deck.is-grid .slide.is-active{transition:transform .4s var(--deck-ease)}
+.deck.is-grid .slide *{pointer-events:none}
+.deck.is-grid .slide.is-sel{outline:calc(4px / var(--deck-gsc,.2)) solid var(--deck-accent)}
+.deck.is-grid .deck-ui{display:none}
+.deck-gl{position:absolute;inset:0;z-index:30;display:none;pointer-events:none;font:500 13px/1.2 var(--deck-ui-font);color:var(--deck-panel-fg)}
+.deck.is-grid .deck-gl{display:block}
+.deck-gl span{position:absolute;white-space:pre;overflow:hidden;text-overflow:ellipsis;opacity:.8}
+/* S — 발표자 보기 */
+.deck-panel{position:fixed;top:0;right:0;bottom:0;z-index:50;box-sizing:border-box;width:var(--deck-panel-w);padding:24px;display:flex;flex-direction:column;gap:14px;background:var(--deck-panel-bg);color:var(--deck-panel-fg);font:16px/1.6 system-ui,-apple-system,'Apple SD Gothic Neo',sans-serif;overflow:auto;word-break:keep-all;overflow-wrap:break-word}
+.deck-panel[hidden]{display:none}
+.deck-panel header{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.dp-pos{font:600 13px/1.4 var(--deck-ui-font);letter-spacing:.04em}
+.dp-time{font:600 36px/1 var(--deck-ui-font);font-variant-numeric:tabular-nums;background:none;border:0;padding:0;color:inherit;cursor:pointer}
+.dp-step,.dp-next{margin:0;font:500 13px/1.4 var(--deck-ui-font);opacity:.7}
+.dp-next{padding-top:12px;border-top:1px solid}
+.dp-notes{flex:1;font-size:20px;line-height:1.65;overflow:auto}
+.dp-notes p{margin:0 0 .7em}
+.deck-panel footer{display:flex;gap:8px}
+.deck-panel footer button{padding:8px 12px;font:500 13px/1 system-ui,sans-serif;color:inherit;background:none;border:1px solid;border-radius:2px;cursor:pointer;opacity:.8}
+body.deck-pw{overflow:auto;background:var(--deck-panel-bg)}
+.deck-pw .deck-panel{position:static;width:auto;min-height:100vh}
+.deck-pw .dp-pop{display:none}
+/* ?export · 인쇄 — 전 장 최종 빌드, 세로 적층, 장마다 쪽 나눔 */
+html.deck-export,html.deck-export body{height:auto;overflow:visible}
+html.deck-export .deck{position:static;width:1600px;height:auto;transform:none;overflow:visible}
+html.deck-export .slide{position:relative;opacity:1;visibility:visible;transform:none;break-after:page}
+html.deck-export .slide [data-step]:not([data-build=custom]){opacity:1}
+html.deck-export *,html.deck-export *::before,html.deck-export *::after{transition:none!important;animation:none!important}
+html.deck-export .deck-ui,html.deck-export .deck-gl,html.deck-export .deck-panel{display:none}
+@page{size:1600px 900px;margin:0}
+@media print{html,body{height:auto;overflow:visible}.deck{position:static;width:1600px;height:auto;transform:none;overflow:visible}.slide{position:relative;opacity:1;visibility:visible;transform:none;break-after:page;-webkit-print-color-adjust:exact;print-color-adjust:exact}.slide [data-step]:not([data-build=custom]){opacity:1}.deck-ui,.deck-gl,.deck-panel,.deck-sr{display:none}*,*::before,*::after{transition:none!important;animation:none!important}}
+@media (prefers-reduced-motion:reduce){.deck *,.deck *::before,.deck *::after{transition-duration:0s!important;animation:none!important}.slide{transition:none!important}}
+</style>
+<style>
+/* ── 토큰 ─────────────────────────────────────────── */
+:root{
+  --paper:#FFFFFF; --gray:#F3F3F2; --ink:#111111; --ink-tone:#262626;
+  --ink-2:#3A3A3A; --ink-3:#6B6B6B; --ink-4:#A9A9A9; --ink-5:#D5D5D5; --ink-6:#ECECEC;
+  --on-ink:#FFFFFF; --on-ink-2:#C8C8C8; --on-ink-3:#8E8E8E; --on-ink-4:#3D3D3D;
+  --marker:#FFE14D;
+  --f-ko:'Pretendard Variable',Pretendard,'Apple SD Gothic Neo',sans-serif;
+  --f-num:'Space Grotesk','Pretendard Variable',Pretendard,sans-serif;
+  --ease:cubic-bezier(.6,0,.2,1); --ease-out:cubic-bezier(.2,.7,.2,1);
+  --t-scroll:.9s; --t-layer:.6s; --t-draw:1.3s;
+  --deck-letterbox:#E4E4E2; --deck-ui-fg:var(--ink); --deck-ui-font:var(--f-num);
+  --deck-accent:var(--marker); --deck-focus:var(--ink); --deck-dur:.4s; --deck-grid-bg:var(--ink);
+  --deck-panel-bg:var(--ink); --deck-panel-fg:var(--on-ink);
+}
+
+/* ── 슬라이드 공통 ────────────────────────────────── */
+.slide{background:var(--paper);color:var(--ink);font-family:var(--f-ko);-webkit-font-smoothing:antialiased;letter-spacing:-.01em;word-break:keep-all;overflow-wrap:break-word}
+.slide[data-theme=gray]{background:var(--gray)}
+.slide[data-theme=ink]{background:var(--ink);color:var(--on-ink);--deck-ui-fg:var(--on-ink);--deck-focus:var(--marker)}
+.deck[data-theme=ink]{--deck-ui-fg:var(--on-ink)}
+:where(.slide) :where(h1,h2,h3,p,ol,ul,li,dl,dt,dd,figure,figcaption,blockquote){margin:0;padding:0}
+:where(.slide) :where(ol,ul){list-style:none}
+.slide.snap *{transition:none!important}
+.kick{position:absolute;left:80px;top:54px;font:500 15px/1 var(--f-num);letter-spacing:.1em;text-transform:uppercase}
+.run{position:absolute;right:80px;top:54px;font:500 15px/1 var(--f-num);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3)}
+.slide[data-theme=ink] .run,.slide[data-theme=ink] .kick{color:var(--on-ink-3)}
+.h2{position:absolute;left:80px;top:96px;font:800 46px/1.2 var(--f-ko);letter-spacing:-.04em}
+.num{font-family:var(--f-num);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.src{position:absolute;left:80px;bottom:42px;font:400 14px/1.5 var(--f-ko);color:var(--ink-3);letter-spacing:0}
+.src b{font-weight:700;color:var(--ink-2);margin-right:6px}
+.slide[data-theme=ink] .src{color:var(--on-ink-3)}
+
+/* 형광펜 — 흰 바탕에서는 글자 아래 절반, 잉크 바탕에서는 글자 밑 띠 */
+mark{color:inherit;background:linear-gradient(var(--marker),var(--marker)) 0 90%/100% 40% no-repeat;padding:0 .06em;margin:0 -.03em}
+.slide.is-active .cur mark{animation:mark .75s var(--ease-out) .35s both}
+@keyframes mark{from{background-size:0% 40%}}
+.mk{position:relative;z-index:0;white-space:nowrap}
+.mk::before{content:"";position:absolute;left:-.03em;right:-.03em;top:54%;bottom:6%;background:var(--marker);z-index:-1;transform-origin:0 50%}
+.slide[data-theme=ink] .mk::before{top:auto;bottom:-.02em;height:.13em}
+.slide.is-active .mk::before{animation:sweep .8s var(--ease) .4s both}
+@keyframes sweep{from{transform:scaleX(0)}}
+@keyframes draw{from{stroke-dashoffset:1}}
+@keyframes fade{from{opacity:0}}
+
+/* ── 스크롤리 공통: 고정 차트 + 넘어가는 문단 ───────────── */
+.col{position:absolute;overflow:hidden;-webkit-mask-image:linear-gradient(to bottom,transparent 0,transparent 34px,black 72px,black 78%,transparent);mask-image:linear-gradient(to bottom,transparent 0,transparent 34px,black 72px,black 78%,transparent)}
+.stack{position:relative;padding-top:72px;transition:transform var(--t-scroll) var(--ease)}
+.stack p{font:400 25px/1.64 var(--f-ko);letter-spacing:-.015em;padding-bottom:46px;opacity:.2;transition:opacity .5s var(--ease-out)}
+.stack p.cur{opacity:1}
+.stack p b{font-weight:700}
+.rail{position:absolute;width:2px;background:var(--ink-6)}
+.rail i{position:absolute;left:0;top:0;width:100%;background:var(--ink);transition:transform var(--t-scroll) var(--ease)}
+.rail.h{height:2px}
+.rail.h i{height:100%}
+.stepno{position:absolute;font:500 14px/1 var(--f-num);letter-spacing:.08em;color:var(--ink-3)}
+.chart{position:absolute;overflow:visible}
+
+/* SVG 차트 문법 — 축·눈금·주석·리더선 */
+svg text{font-family:var(--f-num)}
+.tk{font:500 14px var(--f-num);fill:var(--ink-3);font-variant-numeric:tabular-nums}
+.axt{font:600 15px var(--f-ko);fill:var(--ink-2)}
+.gr{stroke:var(--ink-6);stroke-width:1}
+.ax{stroke:var(--ink);stroke-width:1}
+.lb{font:700 17px var(--f-ko);fill:var(--ink)}
+.an{font:500 15px var(--f-ko);fill:var(--ink-2)}
+.an tspan.b,.an.b{font-weight:700;fill:var(--ink)}
+.lead{stroke:var(--ink);stroke-width:1;fill:none}
+.ld{fill:var(--ink)}
+.dot-y{fill:var(--marker);stroke:var(--ink);stroke-width:2}
+.ln{fill:none;stroke-linejoin:round;stroke-linecap:round}
+.draw{stroke-dasharray:1 1}
+.slide.is-active .draw{animation:draw 1.4s var(--ease) .3s both}
+
+/* ── 01 표지 ─────────────────────────────────────── */
+.s01-h{position:absolute;left:76px;top:132px;font:800 118px/1.08 var(--f-ko);letter-spacing:-.055em}
+.s01-c{position:absolute;left:0;top:0;width:1600px;height:900px}
+.s01-c .c-cpi{stroke:var(--ink);stroke-width:3}
+.s01-c .c-fresh{stroke:var(--ink);stroke-width:7}
+.slide.is-active .s01-c .c-fresh{animation-delay:.75s;animation-duration:1.8s}
+.c-x{fill:var(--paper);stroke:var(--ink);stroke-width:1.5}
+.c-big{font:700 68px var(--f-num);fill:var(--ink);letter-spacing:-.03em}
+.c-mid{font:600 34px var(--f-num);fill:var(--ink);letter-spacing:-.02em}
+.slide.is-active .c-end{animation:fade .6s var(--ease-out) 2.2s both}
+.s01-foot{position:absolute;left:80px;right:80px;bottom:46px;display:flex;justify-content:space-between;font:500 15px/1.4 var(--f-ko)}
+.s01-foot span{color:var(--ink-3);font-weight:400}
+
+/* ── 02 요약 ─────────────────────────────────────── */
+.s02-rows{position:absolute;left:80px;right:80px;top:226px;border-bottom:1px solid var(--ink)}
+.s02-rows li{display:grid;grid-template-columns:100px 520px 1fr 320px;height:180px;box-sizing:border-box;padding-top:26px;border-top:1px solid var(--ink)}
+.s02-rows li:first-child{border-top-width:2px}
+.s02 .q{font:600 20px/1.4 var(--f-num);letter-spacing:.04em}
+.s02 h3{font:800 36px/1.25 var(--f-ko);letter-spacing:-.04em}
+.s02 h3 small{display:block;margin-top:14px;font:500 14px/1 var(--f-num);letter-spacing:.06em;color:var(--ink-3)}
+.s02 .a{font:400 20px/1.6 var(--f-ko);color:var(--ink-2);padding-right:48px}
+.s02 .k{text-align:right}
+.s02 .k b{display:block;font:700 84px/1 var(--f-num);letter-spacing:-.045em}
+.s02 .k span{display:block;margin-top:14px;font:400 14px/1.4 var(--f-ko);color:var(--ink-3)}
+
+/* ── 06 막대 재정렬 ────────────────────────────────── */
+.s06 .h2{left:1080px;width:440px;font-size:40px}
+.s06 .col{left:1120px;top:268px;width:400px;height:384px}
+.s06 .stack p{font-size:23px}
+.s06 .rail{left:1080px;top:340px;height:300px}
+.s06 .stepno{left:1080px;top:664px}
+.s06 .chart{left:80px;top:150px;width:940px;height:660px}
+.row{transition:transform .9s var(--ease)}
+.bar{fill:var(--ink);stroke:var(--ink);stroke-width:0;transition:fill .5s var(--ease-out)}
+.rl{font:600 17px var(--f-ko);fill:var(--ink)}
+.rv{font:600 16px var(--f-num);fill:var(--ink)}
+.rw{font:500 16px var(--f-num);fill:var(--ink-3);opacity:0;transition:opacity .5s var(--ease-out)}
+.ref{stroke:var(--ink);stroke-width:1.2;stroke-dasharray:5 5}
+.s06[data-at="2"] .bar,.s06[data-at="3"] .bar{fill:var(--ink-5)}
+.s06[data-at="2"] .top .bar,.s06[data-at="3"] .top .bar{fill:var(--marker);stroke-width:1.2}
+.s06[data-at="3"] .rw{opacity:1}
+.s06[data-at="3"] .top .rw{fill:var(--ink);font-weight:700}
+
+/* ── 08 · 11 쇼피스 숫자 ───────────────────────────── */
+.s08-big{position:absolute;right:100px;bottom:72px;font:700 560px/.74 var(--f-num);letter-spacing:-.065em}
+.s08-capb{position:absolute;left:650px;top:372px;font:600 18px/1.4 var(--f-ko)}
+.s08-small{position:absolute;left:80px;top:396px;width:420px}
+.s08-small span{display:block;font:600 18px/1.4 var(--f-ko)}
+.s08-small b{display:block;margin-top:14px;font:700 96px/1 var(--f-num);letter-spacing:-.04em}
+.s08-small i{display:block;margin-top:12px;font:400 16px/1.5 var(--f-ko);font-style:normal;color:var(--ink-3)}
+.s08-x{position:absolute;left:400px;top:452px;width:300px;height:1px;background:var(--ink)}
+.s08-x::after{content:"";position:absolute;right:-1px;top:-5px;border:5px solid transparent;border-left:9px solid var(--ink);border-right:0}
+.s08-x b{position:absolute;left:0;right:0;top:-34px;text-align:center;font:600 20px/1 var(--f-num)}
+.s08-note{position:absolute;left:80px;top:650px;width:470px;font:400 19px/1.6 var(--f-ko);color:var(--ink-2)}
+.s11-big{position:absolute;left:62px;top:262px;font:700 400px/.9 var(--f-num);letter-spacing:-.065em;z-index:0}
+.s11-big::before{content:"";position:absolute;left:.02em;right:-.02em;top:52%;bottom:9%;background:var(--marker);z-index:-1;transform-origin:0 50%}
+.slide.is-active .s11-big::before{animation:sweep 1s var(--ease) .45s both}
+.s11-cap{position:absolute;left:80px;top:664px;font:400 18px/1.55 var(--f-ko);color:var(--ink-2)}
+.s11-side{position:absolute;left:1180px;top:300px;width:340px}
+.s11-side div{padding:18px 0 22px;border-top:1px solid var(--ink)}
+.s11-side span{display:block;font:500 16px/1.4 var(--f-ko);color:var(--ink-3)}
+.s11-side b{display:block;margin-top:10px;font:600 72px/1 var(--f-num);letter-spacing:-.04em}
+.s11-side .dim b{color:var(--ink-3)}
+
+/* ── 10 방법 ─────────────────────────────────────── */
+.flow{position:absolute;left:80px;top:236px;width:1440px;height:520px}
+.flow-line{position:absolute;left:20px;right:300px;top:20px;height:1px;background:var(--ink)}
+.node{position:absolute;top:0;width:320px}
+.node:nth-of-type(1){left:0}.node:nth-of-type(2){left:373px}.node:nth-of-type(3){left:746px}.node:nth-of-type(4){left:1120px}
+.node .no{display:grid;place-items:center;width:40px;height:40px;box-sizing:border-box;border:1.5px solid var(--ink);border-radius:50%;background:var(--gray);font:600 16px/1 var(--f-num)}
+.node h3{margin-top:26px;font:800 30px/1.25 var(--f-ko);letter-spacing:-.035em}
+.node p{margin-top:12px;height:96px;font:400 19px/1.6 var(--f-ko);color:var(--ink-2)}
+.node .art{margin-top:20px;padding-top:18px;border-top:1px solid var(--ink-5);height:190px;box-sizing:border-box}
+.art b.num{display:block;font:600 56px/1 var(--f-num);letter-spacing:-.04em}
+.art small{display:block;margin-top:10px;font:400 15px/1.55 var(--f-ko);color:var(--ink-3)}
+.art .map{margin-top:14px;font:500 14px/1.7 var(--f-ko);color:var(--ink-2)}
+.art .map span{font-family:var(--f-num);color:var(--ink-3)}
+.art svg{display:block;width:150px;height:70px;margin-bottom:12px}
+.art .rcpt{fill:var(--paper);stroke:var(--ink);stroke-width:1.2}
+.art .rl2{stroke:var(--ink-4);stroke-width:1}
+.wbar{margin-top:4px}
+.wbar div{display:grid;grid-template-columns:120px 1fr;align-items:center;height:44px;font:500 15px/1.3 var(--f-ko);color:var(--ink-2)}
+.wbar i{display:block;height:16px;background:var(--ink)}
+.wbar .y i{background:var(--marker);box-shadow:inset 0 0 0 1px var(--ink)}
+.wbar em{font:600 15px/1 var(--f-num);font-style:normal;color:var(--ink);margin-left:8px}
+.wbar span{display:flex;align-items:center}
+.formula{position:absolute;left:80px;right:80px;top:784px;padding-top:16px;border-top:1px solid var(--ink);font:500 19px/1.4 var(--f-ko);color:var(--ink-2)}
+.formula b{font-weight:700;color:var(--ink)}
+.formula .num{font-weight:500;color:var(--ink)}
+
+/* ── 18 클로징 ───────────────────────────────────── */
+.s18-h{position:absolute;left:78px;top:118px;font:800 66px/1.24 var(--f-ko);letter-spacing:-.05em}
+.con{position:absolute;left:80px;top:366px;width:820px;border-bottom:1px solid var(--on-ink-4)}
+.con li{display:grid;grid-template-columns:60px 1fr;padding:20px 0 22px;border-top:1px solid var(--on-ink-4);font:500 23px/1.55 var(--f-ko)}
+.con li b{font:600 16px/2.1 var(--f-num);letter-spacing:.06em;color:var(--on-ink-3)}
+.next{position:absolute;left:1000px;top:366px;width:520px}
+.next h3{padding-bottom:22px;border-top:1px solid var(--on-ink-4);padding-top:20px;font:500 15px/1 var(--f-num);letter-spacing:.1em;text-transform:uppercase;color:var(--on-ink-3)}
+.next li{position:relative;padding:0 0 30px 36px}
+.next li::before{content:"";position:absolute;left:6px;top:14px;bottom:-14px;width:1px;background:var(--on-ink-4)}
+.next li:last-child::before{display:none}
+.next li::after{content:"";position:absolute;left:0;top:6px;width:11px;height:11px;border-radius:50%;box-sizing:border-box;border:1.5px solid var(--on-ink)}
+.next li b{display:block;font:600 15px/1.4 var(--f-num);letter-spacing:.06em;color:var(--on-ink-2)}
+.next li span{display:block;margin-top:4px;font:700 24px/1.35 var(--f-ko)}
+.next li i{display:block;margin-top:2px;font:400 16px/1.5 var(--f-ko);font-style:normal;color:var(--on-ink-3)}
+.ct{position:absolute;left:80px;right:80px;bottom:44px;display:flex;gap:44px;font:400 15px/1.4 var(--f-ko);color:var(--on-ink-3)}
+.ct b{font-weight:600;color:var(--on-ink);margin-right:8px}
+
+/* ── 19 부록 ─────────────────────────────────────── */
+.s14 .h2{font-size:38px}
+.defs{position:absolute;left:80px;top:178px;width:720px;columns:2;column-gap:44px}
+.defs div{break-inside:avoid;margin-bottom:20px}
+.defs dt{font:700 16px/1.4 var(--f-ko)}
+.defs dd{margin-top:5px;font:400 15px/1.62 var(--f-ko);color:var(--ink-2)}
+.tbl{position:absolute;left:880px;top:178px;width:640px;border-collapse:collapse}
+.tbl th{padding:0 0 10px;border-bottom:1px solid var(--ink);font:500 12px/1.3 var(--f-num);letter-spacing:.06em;color:var(--ink-3);text-align:right}
+.tbl td{padding:8px 0;border-bottom:1px solid var(--ink-5);text-align:right;font:500 16px/1.2 var(--f-num);font-variant-numeric:tabular-nums}
+.tbl th:first-child,.tbl td:first-child{text-align:left;font-family:var(--f-ko)}
+.tbl td:first-child{font-weight:600}
+.tbl tfoot td{border-bottom:0;border-top:1px solid var(--ink);font-weight:700}
+.tbl .mkr{background:linear-gradient(var(--marker),var(--marker)) 100% 90%/100% 40% no-repeat}
+
+@media (prefers-reduced-motion:reduce){.stack,.card,.row,.u,.hl{transition:none!important}}
+/* ── 덱 전용 ── */
+.org{position:absolute;right:80px;top:42px;display:inline-flex;align-items:center;gap:.55em;font:500 17px/1 var(--f-ko);letter-spacing:0;border:.1em solid var(--ink);padding:.2em .6em .2em .2em;background:var(--paper);color:var(--ink);white-space:nowrap}
+.org i{font-style:normal;background:var(--ink);color:var(--paper);padding:.16em .5em .2em}
+.slide[data-theme=ink] .org{background:none;border-color:var(--on-ink);color:var(--on-ink)}
+.slide[data-theme=ink] .org i{background:var(--on-ink);color:var(--ink)}
+.call{font:700 64px var(--f-num);fill:var(--ink);letter-spacing:-.03em;paint-order:stroke;stroke:var(--paper);stroke-width:8px}
+.kick{letter-spacing:0;font-family:var(--f-ko);font-weight:600}
+.th{stroke:var(--ink);stroke-width:1.1;stroke-opacity:.2;fill:none}
+.th.me{stroke-width:5;stroke-opacity:1}
+.s01-h{top:150px;font-size:112px}
+.s01-sub{position:absolute;left:80px;top:566px;width:640px;font:400 24px/1.6 var(--f-ko);color:var(--ink-2)}
+.s02 .s02-rows li{grid-template-columns:80px 560px 1fr 340px}
+.s02 h3{font-size:32px}
+.s02 .k b{font-size:68px}
+.flow-line{right:300px}
+.node p{height:96px}
+.pair{display:grid;grid-template-columns:auto 1fr;gap:4px 18px;margin:0;font:500 17px/1.5 var(--f-ko);color:var(--ink-2)}
+.pair b{font:600 26px/1.2 var(--f-num);color:var(--ink);text-align:right}
+.lead1{position:absolute;left:80px;top:164px;font:400 20px/1.5 var(--f-ko);color:var(--ink-2)}
+.dist{position:absolute;left:80px;top:250px;width:1440px;display:grid;grid-template-columns:repeat(4,336px);gap:32px}
+.dist figure{border-top:2px solid var(--ink);padding-top:16px}
+.dist figcaption{font:700 22px/1.3 var(--f-ko)}
+.dist figcaption small{font:500 15px var(--f-num);color:var(--ink-3);margin-left:8px}
+.dist svg{display:block;width:336px;height:340px;margin:14px 0 16px;overflow:visible}
+.dist .hi{fill:var(--ink)}.dist .lo{fill:var(--ink-4)}
+.dist p{font:400 17px/1.5 var(--f-ko);color:var(--ink-2)}
+.dist p b{font:600 34px/1.2 var(--f-num);color:var(--ink);display:block}
+.s05 .col{left:120px;top:236px;width:500px;height:430px}
+.s05 .rail{left:80px;top:308px;height:330px}
+.s05 .stepno{left:80px;top:664px}
+.s05 .chart{left:700px;top:170px;width:820px;height:640px}
+.dt{fill:var(--ink);fill-opacity:.32;stroke:none;transition:transform .9s var(--ease),fill .5s,fill-opacity .5s}
+.s05[data-at="1"] .dt{fill-opacity:.12}
+.s05[data-at="1"] .dt.top{fill:var(--marker);fill-opacity:1;stroke:var(--ink);stroke-width:1.2}
+.axr,.axc{transition:opacity .5s}.axc,.s05[data-at="2"] .axr{opacity:0}.s05[data-at="2"] .axc{opacity:1}
+.s06 .h2{width:440px}
+.bw{fill:var(--ink);transition:width .9s var(--ease),fill .5s}
+.vt{font:600 20px var(--f-num);fill:var(--ink);transition:transform .9s var(--ease)}
+.rt0{stroke:var(--ink-3);stroke-width:3;opacity:0;transition:opacity .5s}
+.s06[data-at="1"] .rt0,.s06[data-at="2"] .rt0{opacity:1}
+.s06[data-at="2"] .bw,.s06[data-at="3"] .bw{fill:var(--ink-5)}
+.s06[data-at="2"] .nr .bw,.s06[data-at="3"] .nr .bw{fill:var(--marker);stroke:var(--ink);stroke-width:1.2}
+.s06 .bar{stroke:none}
+.wh{stroke:var(--ink);stroke-width:2}
+.slide[data-theme=ink] .s11-big::before{top:auto;bottom:-.01em;height:.05em}
+.slide[data-theme=ink] .s11-cap{color:var(--on-ink-2)}
+.slide[data-theme=ink] .s11-side div{border-color:var(--on-ink-4)}
+.slide[data-theme=ink] .s11-side span{color:var(--on-ink-3)}
+.s08 .txt{position:absolute;left:80px;top:250px;width:480px}
+.txt p{font:400 22px/1.65 var(--f-ko);margin-bottom:26px}
+.s08 .chart{left:660px;top:210px;width:860px;height:580px}
+.y{fill:var(--marker);stroke:var(--ink);stroke-width:2}.w{fill:var(--paper);stroke:var(--ink);stroke-width:2}
+.rowtbl{position:absolute;left:80px;width:1440px;border-collapse:collapse;font:400 20px/1.5 var(--f-ko)}
+.rowtbl th{text-align:left;font:600 16px/1.4 var(--f-ko);color:var(--ink-3);padding:0 24px 12px 0;border-bottom:2px solid var(--ink)}
+.rowtbl td{padding:17px 24px 17px 0;border-bottom:1px solid var(--ink-5);vertical-align:top}
+.rowtbl td:first-child{font-weight:700}
+.rowtbl .n{font:600 22px/1.35 var(--f-num);white-space:nowrap}
+.s10 .col{left:120px;top:236px;width:470px;height:430px}
+.s10 .rail{left:80px;top:308px;height:330px}
+.s10 .stepno{left:80px;top:664px}
+.s10 .chart{left:660px;top:180px;width:860px;height:620px}
+.c{fill:var(--ink-4);transition:transform .95s var(--ease) calc(var(--m) * 5ms),fill .5s}
+.s10[data-at="2"] .c.k4,.s10[data-at="3"] .c.k4{fill:var(--marker);stroke:var(--ink);stroke-width:1}
+.big0{font:700 64px var(--f-num);fill:var(--ink);letter-spacing:-.03em}
+.ex{position:absolute;left:80px;top:500px;width:1440px;display:grid;grid-template-columns:repeat(3,1fr);column-gap:40px}
+.ex h3{grid-column:1/4;font:700 20px/1.4 var(--f-ko);margin-bottom:14px}
+.ex p{border-top:1px solid var(--ink);padding-top:14px;font:400 20px/1.7 var(--f-ko);color:var(--ink-2)}
+.s09 .rowtbl{font-size:21px}.s09 .rowtbl td{padding:15px 24px 15px 0}
+.lim{position:absolute;left:80px;top:220px;width:1440px;display:grid;grid-template-columns:1fr 1fr;column-gap:64px}
+.lim li{border-top:1px solid var(--ink);padding:20px 0 0;height:205px;box-sizing:border-box}
+.lim b{display:block;font:700 30px/1.35 var(--f-ko);letter-spacing:-.03em;margin-bottom:8px}
+.lim span{font:400 22px/1.6 var(--f-ko);color:var(--ink-2)}
+.s13 .s18-h{font-size:58px}
+.s13 .con li{font-size:22px}
+.s13 a{color:var(--on-ink);text-underline-offset:4px}
+.s14 .defs{width:660px}.s14 .defs div{margin-bottom:26px}.s14 .defs dt{font-size:19px}.s14 .defs dd{font-size:18px}.s14 .tbl td{padding:15px 0;font-size:18px}
+.s14 .tbl{left:800px;width:720px}
+.s14 .tbl th{font-family:var(--f-ko);letter-spacing:0;font-size:14px}
+.src{font-size:17px}.tk{font-size:16px}.an,.axt{font-size:17px}.kick{font-size:17px}.s02 .k span{font-size:17px}.s01-foot{font-size:17px}.ct{font-size:20px}.next h3{font-size:17px}.s14 .tbl th{font-size:15px!important}
+html.deck-export .live{display:none}html.deck-export .dt.top{fill:var(--marker);fill-opacity:1;stroke:var(--ink);stroke-width:1.2}
+html.deck-export .col{overflow:visible;height:auto!important;-webkit-mask-image:none;mask-image:none}html.deck-export .stack{transform:none!important}html.deck-export .stack p{opacity:1;font-size:21px;padding-bottom:22px}html.deck-export .rail,html.deck-export .stepno{display:none}
+@media print{.deck .col{overflow:visible;height:auto!important;-webkit-mask-image:none;mask-image:none}.deck .stack{transform:none!important}.deck .stack p{opacity:1;font-size:21px;padding-bottom:22px}.deck .rail,.deck .stepno{display:none}}
+@media (prefers-reduced-motion:reduce){.deck .live{display:none}.deck .dt.top{fill:var(--marker);fill-opacity:1;stroke:var(--ink);stroke-width:1.2}.deck .col{overflow:visible;height:auto!important;-webkit-mask-image:none;mask-image:none}.deck .stack{transform:none!important}.deck .stack p{opacity:1;font-size:21px;padding-bottom:22px}.deck .rail,.deck .stepno{display:none}}
+@media (prefers-reduced-motion:reduce){.dt,.bw,.vt,.c{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="deck">
+<section class="slide s01" data-title="표지" data-num="off">
+  <div class="kick">18~21대 대선 데이터 분석 컴피티션</div><span class="org"><i>지방자치</i>혁신연구원</span>
+  <h1 class="s01-h">K값은<br>같은 지역에서<br><span class="mk">반복되는가</span></h1>
+  <p class="s01-sub">2012년부터 2025년까지 네 차례 대통령선거의<br>구시군별 K값 비교</p>
+  <svg class="s01-c" id="ch-cover" viewBox="0 0 1600 900" role="img" aria-label="네 선거 자료가 모두 있는 구시군 231곳의 K값 변화를 나타낸 선. 굵은 선은 서울 종로구"></svg>
+  <p class="s01-foot"><b>지방자치혁신연구원 · 2026. 12. 30.</b> <span>선 하나가 구시군 한 곳의 K · 굵은 선은 서울 종로구</span></p>
+  <aside class="notes"><p>대통령선거 개표에서 K값이 높게 나온 지역이 다음 선거에서도 높게 나오는지 살펴본 분석입니다.</p><p>화면의 선 하나가 구시군 한 곳입니다. 네 선거 자료가 모두 있는 231곳을 그렸습니다.</p></aside>
+</section>
+<section class="slide s02" data-title="요약">
+  <div class="kick">요약</div><span class="org"><i>지방자치</i>혁신연구원</span>
+  <h2 class="h2">세 가지 질문과 결과</h2>
+  <ol class="s02-rows">
+    <li><span class="q">1</span><h3>K가 높은 지역은<br>바로 다음 대선에서도 높은가</h3><p class="a">세 쌍 모두 양의 상관. 득표 구도, 재확인표 비율, 규모, 시도를 통제한 값.</p><p class="k"><b class="num"><mark>0.32~0.37</mark></b><span>연속한 선거의 통제 상관</span></p></li>
+    <li><span class="q">2</span><h3>한 번 이상 건너뛴<br>대선에서도 이어지는가</h3><p class="a">연속한 선거보다 약함. 18-20대는 0과 구별되지 않고, 18-21대는 보정 범위에 따라 유의성이 달라짐.</p><p class="k"><b class="num">0.11~0.18</b><span>건너뛴 선거의 통제 상관</span></p></li>
+    <li><span class="q">3</span><h3>같은 투표구 안에서만<br>비교해도 남는가</h3><p class="a">비교 가능한 세 쌍 모두 양의 상관. 같은 지역의 선거일 표를 합산했을 때(0.21~0.49)보다는 낮음.</p><p class="k"><b class="num">0.15~0.38</b><span>투표구 층화 K의 통제 상관</span></p></li>
+  </ol>
+  <p class="src"><b>해석 범위</b>반복의 원인은 이 자료로 알 수 없음. K는 오류율이 아니며 개표의 정확성이나 부정 여부를 보여주지 않음.</p>
+  <aside class="notes"><p>결론부터 말씀드리면, 바로 다음 선거까지는 어느 정도 이어지고 한 번 이상 건너뛰면 약해집니다.</p><p>이 결과로 개표가 정확했는지, 부정이 있었는지는 판단할 수 없습니다.</p></aside>
+</section>
+<section class="slide s03" data-theme="gray" data-title="K값의 정의">
+  <div class="kick">정의</div><span class="org"><i>지방자치</i>혁신연구원</span>
+  <h2 class="h2">K는 두 표 묶음의 득표비를 비교한 값</h2>
+  <div class="flow" style="top:200px;height:320px">
+    <i class="flow-line" aria-hidden="true"></i>
+    <div class="node"><span class="no">1</span><h3>분류표</h3><p>투표지분류기가 후보별로 나눈 표</p></div>
+    <div class="node"><span class="no">2</span><h3>재확인표</h3><p>분류기가 후보를 정하지 못해 사람이 다시 확인한 표</p></div>
+    <div class="node"><span class="no">3</span><h3>득표비 나누기</h3><p>재확인표의 보수계/민주계 비 ÷ 분류표의 보수계/민주계 비</p></div>
+    <div class="node"><span class="no">4</span><h3>K와 1의 비교</h3><p>K가 1보다 크면 재확인표의 보수계 득표비가 분류표보다 높음</p></div>
+  </div>
+  <div class="ex" id="ex"></div>
+  <p class="src"><b>후보</b>보수계는 박근혜·홍준표·윤석열·김문수, 민주계는 문재인·문재인·이재명·이재명(18~21대 순). 두 후보의 표만 사용.<br><b>득표 구도</b>분류표의 보수계/민주계 득표비. 지역 조건을 통제할 때 사용.</p>
+  <aside class="notes"><p>K는 재확인표의 두 후보 득표비를 분류표의 득표비로 나눈 값입니다.</p><p>1이면 두 묶음의 득표비가 같다는 뜻이고, 오류율은 아닙니다. 아래는 종로구의 실제 숫자로 계산한 예입니다.</p></aside>
+</section>
+<section class="slide s04" data-title="네 선거의 K 분포">
+  <div class="kick">출발점</div><span class="org"><i>지방자치</i>혁신연구원</span>
+  <h2 class="h2">네 선거 모두 대부분의 구시군에서 K가 1보다 큼</h2>
+  <p class="lead1">구시군별 K의 분포. 가로축은 K, 막대 높이는 구시군 수이며 네 그림의 눈금은 같음.</p>
+  <div class="dist" id="dist"></div>
+  <p class="src"><b>출처</b>중앙선거관리위원회 개표 자료(주최 측 아카이브 정리본) · 20대는 공식 득표와 2% 이상 다르거나 경계가 맞지 않는 곳, 주최 측이 제외를 권고한 제천시 제외</p>
+  <aside class="notes"><p>네 선거 모두 대부분의 구시군에서 K가 1보다 큽니다.</p><p>그래서 저희는 그다음을 물었습니다. K가 높은 지역이 매번 바뀌는지, 같은 지역에서 반복되는지입니다.</p></aside>
+</section>
+<section class="slide s05" data-title="득표 구도 통제" data-scene="scatter" data-steps="2">
+  <div class="kick">통제 전과 후</div><span class="org"><i>지방자치</i>혁신연구원</span>
+  <h2 class="h2">20-21대, 지역 조건을 통제하면 0.74에서 0.32로</h2>
+  <div class="rail" aria-hidden="true"><i></i></div>
+  <div class="col" data-bleed><div class="stack">
+    <p>20대와 21대의 구시군별 K. 점 하나가 구시군 한 곳, 모두 232곳. 단순 상관은 <b>0.74</b>.</p>
+    <p>노란 점은 21대 보수계 득표 비중이 높은 4분의 1. <mark>58곳 중 50곳</mark>이 21대 K 중앙값을 넘음. 득표 구도가 비슷하게 유지되면 K도 함께 유지된 것처럼 보임.</p>
+    <p>두 선거의 득표 구도, 재확인표 비율, 규모, 시도를 회귀로 제거한 뒤 남은 값. 상관은 <mark>0.32</mark>로 낮아지지만 0보다 큼.</p>
+  </div></div>
+  <p class="stepno" aria-hidden="true">01 / 03</p>
+  <svg class="chart" id="ch-scatter" viewBox="0 0 820 640" role="img" aria-label="20대와 21대 구시군별 K 산점도 232곳. 단순 상관 0.74, 통제 상관 0.32"></svg>
+  <p class="src"><b>계산</b>로그 K의 상관 · 득표 구도는 분류표의 보수계/민주계 득표비이며 3차식까지 통제 · 규모는 두 후보 득표 합 · 통제 상관 95% 구간 0.20~0.47</p>
+  <aside class="notes"><p>두 번 누릅니다. 처음에는 두 선거의 K를 그대로 놓았습니다. 상관이 0.74로 높습니다.</p><p>그런데 K는 지역의 득표 구도와 함께 움직입니다. 구도가 비슷하게 유지된 것을 K가 반복된 것으로 읽으면 안 되기 때문에, 그 몫을 빼고 다시 계산했습니다. 0.32가 남습니다.</p></aside>
+</section>
+<section class="slide s06" data-title="여섯 선거 쌍" data-scene="bars" data-steps="3">
+  <div class="kick">핵심 결과</div><span class="org"><i>지방자치</i>혁신연구원</span>
+  <h2 class="h2">연속한 선거 0.32~0.37, 건너뛴 선거 0.11~0.18</h2>
+  <div class="rail" aria-hidden="true"><i></i></div>
+  <div class="col" data-bleed><div class="stack">
+    <p>여섯 선거 쌍의 단순 상관. 0.44~0.74로 모두 높음.</p>
+    <p>지역 조건을 통제한 값. 여섯 쌍 모두 낮아짐. <span class="live">세로 눈금은 통제 전 값.</span></p>
+    <p>연속한 선거와 건너뛴 선거로 나눈 순서. 노란 막대가 <mark>연속한 세 쌍</mark>.</p>
+    <p>검은 선과 괄호 안은 95% 구간. 18-20대는 0을 포함하며, 여섯 쌍을 함께 보정하면 나머지 다섯 쌍이 유의.</p>
+  </div></div>
+  <p class="stepno" aria-hidden="true">01 / 04</p>
+  <svg class="chart" id="ch-bars" viewBox="0 0 940 660" role="img" aria-label="선거 쌍별 통제 상관. 18-19대 0.37, 19-20대 0.33, 20-21대 0.32, 18-20대 0.11, 19-21대 0.18, 18-21대 0.15"></svg>
+  <p class="src"><b>검정</b>시도 안 순열검정 19,999회, 여섯 쌍을 함께 검정한 영향은 Holm 방법으로 보정 · 95% 구간은 구시군 재추출 1,000회</p>
+  <aside class="notes"><p>세 번 누릅니다. 통제하면 여섯 쌍이 모두 낮아지고, 연속한 선거끼리 묶으면 차이가 드러납니다.</p><p>19대와 20대는 두 후보가 모두 다른데도 0.33이 나왔습니다. 같은 후보가 다시 나온 것만으로는 설명하기 어렵습니다.</p></aside>
+</section>
+<section class="slide s07" data-theme="ink" data-title="연속과 건너뜀의 차이">
+  <div class="kick">같은 지역으로 맞춘 비교</div><span class="org"><i>지방자치</i>혁신연구원</span>
+  <h2 class="h2">연속한 세 쌍의 평균이 0.19 높음</h2>
+  <p class="s11-big num" data-bleed>0.19</p>
+  <p class="s11-cap">네 선거 자료가 모두 있는 231곳 기준, 통제 상관의 평균 차이<br>결과를 본 뒤 추가한 탐색 분석. 다음 선거 자료로 재확인 필요<br>연속한 세 쌍 중 두 쌍은 민주계 후보가 같아 후보의 영향이 섞였을 수 있음</p>
+  <div class="s11-side">
+    <div><span>95% 구간</span><b class="num">0.11~0.29</b></div>
+    <div><span>연속한 세 쌍 평균</span><b class="num">0.35</b></div>
+    <div><span>건너뛴 세 쌍 평균</span><b class="num">0.16</b></div>
+  </div>
+  <aside class="notes"><p>쌍마다 들어간 지역이 조금씩 달라서, 네 선거 자료가 모두 있는 231곳으로 맞춰 다시 비교했습니다. 차이는 0.19입니다.</p><p>이 비교는 여섯 쌍의 결과를 본 뒤에 추가한 것이라 확정된 결론으로 말씀드리지는 않겠습니다. 연속한 세 쌍 가운데 두 쌍은 민주계 후보가 같다는 점도 함께 보셔야 합니다.</p></aside>
+</section>
+<section class="slide s08" data-title="투표구 층화 K">
+  <div class="kick">계산 방식을 바꾼 확인</div><span class="org"><i>지방자치</i>혁신연구원</span>
+  <h2 class="h2">같은 투표구 안에서만 비교해도 양의 상관</h2>
+  <div class="txt"><p>여러 투표구를 합치면 투표구 사이의 차이만으로도 K가 1에서 벗어날 수 있음.</p><p>선거일 투표구 안에서만 두 후보를 비교하는 <mark>층화 K</mark>로 다시 계산. 같은 지역의 선거일 표를 합산했을 때보다 0.06~0.11 낮아지지만 세 쌍 모두 양의 상관. 19-21대는 기준에 따라 유의성이 달라짐.</p><p>18대는 투표구별 분류·재확인 자료가 없어 19~21대만 비교.</p></div>
+  <svg class="chart" id="ch-strat" viewBox="0 0 860 580" role="img" aria-label="같은 구시군의 합산 K와 층화 K 통제 상관. 19-20대 0.49와 0.38, 20-21대 0.40과 0.31, 19-21대 0.21과 0.15"></svg>
+  <p class="src"><b>계산</b>투표구별 비교를 하나로 합치는 Mantel-Haenszel 방법 · 보정 p값 19-20대 0.0003, 20-21대 0.024, 19-21대 0.037<br><b>표본</b>20대는 검산과 공식 득표 대조를 통과한 선거일 투표구가 5개 이상인 103곳만 포함. 6쪽의 합산 K와 비교한 지역이 다름</p>
+  <aside class="notes"><p>표를 합쳐서 생긴 효과가 아닌지 확인한 장입니다. 같은 투표구 안에서만 비교해도 세 쌍 모두 양의 상관이 남습니다.</p><p>다만 20대는 103곳만 쓸 수 있어 구간이 넓습니다.</p></aside>
+</section>
+<section class="slide s09" data-theme="gray" data-title="기준을 바꾼 결과">
+  <div class="kick">민감도 점검</div><span class="org"><i>지방자치</i>혁신연구원</span>
+  <h2 class="h2">합산 K의 연속한 세 쌍과 19-21대는 기준을 바꿔도 유의</h2>
+  <table class="rowtbl" style="top:196px"><thead><tr><th style="width:560px">점검</th><th>결과</th></tr></thead><tbody>
+    <tr><td>원자료가 서로 맞지 않는 6곳 제외</td><td>통제 상관 0.10~0.35. 유의한 쌍은 같은 다섯 쌍</td></tr>
+    <tr><td>19대에서 공식 득표와 2% 이상 다른 21곳 제외</td><td>연속한 세 쌍 0.32~0.39, 건너뛴 세 쌍 0.11~0.20. 유의한 쌍은 같은 다섯 쌍</td></tr>
+    <tr><td>주분석 여섯 쌍과 층화 세 쌍을 한꺼번에 보정</td><td>유의: 합산 연속 세 쌍, 합산 19-21대, 층화 19-20대. 경계: 층화 20-21대(0.049).<br>5% 초과: 합산 18-21대(0.062), 층화 19-21대(0.073), 합산 18-20대(0.148)</td></tr>
+    <tr><td>19대 기록에 빈칸이 있는 투표구 28곳 제외</td><td>층화 19-20대는 0.38로 같음. 층화 19-21대는 0.14, p값 0.055로 5% 초과</td></tr>
+    <tr><td>지역마다 독립인 오차를 가정한 모의실험 1,000회</td><td>95% 범위 약 ±0.14. 구도만 통제한 같은 모형의 실제 상관 0.19~0.48은 모두 범위 밖</td></tr>
+    <tr><td>읍면동 단위로 계산</td><td>19-20대 0.03, 20-21대 0.11, 19-21대 0.03. 표가 적어 오차가 크므로 결론을 내지 않음</td></tr>
+    <tr><td>통제 변수가 적었던 처음 모형</td><td>18-20대가 0.21로 유의했으나 현재 모형에서는 0.11. 18-20대의 결론은 모형에 따라 달라짐</td></tr>
+  </tbody></table>
+  <aside class="notes"><p>기준을 바꿔도 연속한 세 쌍과 19-21대의 합산 K는 계속 유의합니다.</p><p>18-20대와 18-21대, 그리고 층화 19-21대는 모형이나 보정 범위, 제외 기준에 따라 유의성이 달라집니다. 유리한 결과만 고르지 않고 모두 적었습니다.</p></aside>
+</section>
+<section class="slide s10" data-title="원본 이미지 대조" data-scene="sheets" data-steps="3">
+  <div class="kick">검증 1</div><span class="org"><i>지방자치</i>혁신연구원</span>
+  <h2 class="h2">개표상황표 원본 86장 대조, 불일치 없음</h2>
+  <div class="rail" aria-hidden="true"><i></i></div>
+  <div class="col" data-bleed><div class="stack">
+    <p>자료의 숫자를 개표상황표 원본 이미지에서 읽은 값과 비교. 한 칸이 한 장.</p>
+    <p>18대 26장(전국 무작위 20장, 울릉군 6장), 20대 20장, 21대 40장.</p>
+    <p>20·21대 60장은 <mark>K를 정하는 네 칸</mark>까지 대조. 20대는 층화 K에 쓴 판독 자료와 비교한 것. 18대는 합계와 공식 득표까지만 대조.</p>
+    <p>불일치 0. 다만 20대는 검산을 통과한 장에서, 21대는 원본이 특정되는 행에서 뽑아 나머지 장의 오류율은 알 수 없음.</p>
+  </div></div>
+  <p class="stepno" aria-hidden="true">01 / 04</p>
+  <svg class="chart" id="ch-sheets" viewBox="0 0 860 620" role="img" aria-label="대조한 원본 86장. 18대 26장, 20대 20장, 21대 40장. 불일치 0"></svg>
+  <p class="src"><b>자료</b>주최 측 아카이브의 개표상황표 이미지 · 19대는 분류기 기록 자료라 이미지 대조 없음<br><b>20대</b>주분석에 쓴 구시군 자료와 판독 자료는 견줄 수 있는 132곳에서 K의 상관 0.975</p>
+  <aside class="notes"><p>세 번 누릅니다. 원본 이미지 86장을 AI로 판독해 자료와 비교했고 불일치는 없었습니다.</p><p>표본을 뽑은 범위에 한계가 있어서, 전체 자료의 오류율로 말씀드리지는 않습니다.</p></aside>
+</section>
+<section class="slide s11" data-theme="gray" data-title="공식 득표와 합계 대조">
+  <div class="kick">검증 2</div><span class="org"><i>지방자치</i>혁신연구원</span>
+  <h2 class="h2">구시군 합계와 선관위 공식 득표 대조</h2>
+  <table class="rowtbl" style="top:196px"><thead><tr><th style="width:200px">선거</th><th style="width:220px">완전 일치</th><th>나머지와 처리</th></tr></thead><tbody>
+    <tr><td>18대 (2012)</td><td class="n">251 / 251</td><td>계 = 수개표 + 분류 + 미분류도 251곳 모두 성립</td></tr>
+    <tr><td>19대 (2017)</td><td class="n">0 / 250</td><td>분류기로 개표한 표만 담은 자료. 차이 2% 미만 229곳, 2% 이상 21곳(빼고 계산한 결과는 9쪽). 투표구 합과는 245곳 일치</td></tr>
+    <tr><td>20대 (2022)</td><td class="n">129 / 235</td><td>나머지 106곳은 차이 2% 미만. 2% 이상이거나 경계가 맞지 않는 곳, 주최 측이 제외를 권고한 제천시는 제외</td></tr>
+    <tr><td>21대 (2025)</td><td class="n">252 / 252</td><td>전체 행의 합계 기준. K 계산에서는 분류기를 쓰지 않은 수작업 개표 등 763개 행(두 후보 득표의 1.9%) 제외. 울릉군은 자료에 없음</td></tr>
+  </tbody></table>
+  <div class="ex" style="top:590px"><h3>맞지 않는 값은 고치지 않음. 제외하거나, 포함한 결과와 제외한 결과를 함께 제시</h3>
+    <p>20대 청주시 흥덕구·청원군. 구역 이름과 득표가 2022년 구역과 맞지 않음. 제외</p><p>20대 포항시 남구. 윤석열 후보 득표 54,332표, 공식 결과 106,712표. 제외</p><p>20대 정리 자료의 연령 열. 249곳 중 248곳이 과거 선거 값과 같아 결론에 쓰지 않음</p></div>
+  <aside class="notes"><p>구시군별 합계를 선관위 공식 결과와 맞춰 보았습니다. 18대와 21대는 자료에 있는 구시군이 모두 일치합니다. 21대 자료에는 울릉군이 없습니다.</p><p>20대 정리 자료에서는 맞지 않는 지역을 찾았고, 값을 고치지 않고 분석에서 뺐습니다.</p></aside>
+</section>
+<section class="slide s12" data-title="한계">
+  <div class="kick">한계</div><span class="org"><i>지방자치</i>혁신연구원</span>
+  <h2 class="h2">이 자료로 말할 수 없는 것</h2>
+  <ul class="lim">
+    <li><b>반복의 원인</b><span>연령, 기표 습관, 분류기 기종과 운영 방식, 재확인 절차를 구분할 자료가 없음</span></li>
+    <li><b>개표의 정확성과 부정 여부</b><span>K는 두 표 묶음의 득표비를 비교한 값이며 오류율이 아님</span></li>
+    <li><b>이웃 지역의 영향</b><span>시도 구분으로만 통제. 95% 구간이 실제 불확실성보다 좁을 수 있음</span></li>
+    <li><b>선거마다 다른 비교 대상</b><span>19대는 제3후보의 득표가 컸으나 두 후보만 비교</span></li>
+    <li><b>20대 층화 K의 전국 대표성</b><span>검산과 공식 득표 대조를 통과한 선거일 투표구가 5개 이상인 103곳만 포함</span></li>
+    <li><b>작은 경계 조정과 18대 전수 대조</b><span>이름이 같은 구시군의 작은 경계 조정은 확인하지 않음. 18대 원본은 일부 누락 표시가 있고, 분류·재확인 구분은 원본과 대조하지 못함</span></li>
+  </ul>
+  <aside class="notes"><p>이 분석으로 말할 수 없는 것을 정리했습니다. 가장 중요한 것은 원인입니다.</p><p>지역에 이어지는 무언가가 있다는 것까지는 보이지만, 그것이 유권자의 특성인지 기계와 절차인지는 이 자료로 가를 수 없습니다.</p></aside>
+</section>
+<section class="slide s13" data-theme="ink" data-title="정리">
+  <div class="kick">정리</div><span class="org"><i>지방자치</i>혁신연구원</span>
+  <h2 class="s18-h">지역 차이는 <span class="mk">다음 선거까지</span> 어느 정도 이어지나<br>13년 내내 고정된 특성으로 보기에는 약함</h2>
+  <ol class="con">
+    <li><b>1</b>연속한 선거의 통제 상관은 0.32~0.37. 단순 상관의 일부는 지역 조건이 유지된 몫</li>
+    <li><b>2</b>건너뛴 선거는 0.11~0.18로 약함. 18-20대와 18-21대는 기준에 따라 유의성이 달라짐</li>
+    <li><b>3</b>원인을 찾으려면 오래 변하지 않는 지역 특성과 함께, 연속한 두 선거 사이에만 유지되는 조건의 확인이 필요</li>
+  </ol>
+  <div class="next"><h3 style="letter-spacing:0;font-family:var(--f-ko)">다음 검증에 필요한 자료</h3><ol>
+    <li><span>구시군별 분류기 기종</span></li>
+    <li><span>분류기 운영 설정</span></li>
+    <li><span>재확인 인력</span></li>
+  </ol></div>
+  <p class="ct"><span><a href="index.html">대시보드에서 우리 지역 K 보기</a></span></p>
+  <aside class="notes"><p>K의 지역 차이는 바로 다음 선거까지 어느 정도 이어집니다. 그러나 13년 내내 고정된 특성으로 보기에는 약합니다.</p><p>구시군별 분류기 기종과 운영 설정, 재확인 인력 자료가 공개되면 원인을 검증할 수 있습니다.</p></aside>
+</section>
+<section class="slide s14" data-theme="gray" data-title="부록">
+  <div class="kick">부록</div><span class="org"><i>지방자치</i>혁신연구원</span>
+  <h2 class="h2">용어와 전체 수치</h2>
+  <dl class="defs">
+    <div><dt>단순 상관</dt><dd>두 선거의 구시군별 로그 K를 그대로 비교한 상관</dd></div>
+    <div><dt>통제 상관</dt><dd>두 선거의 득표 구도(분류표의 보수계/민주계 득표비), 재확인표 비율, 득표 규모, 시도 차이를 제거한 뒤 남은 값의 상관(편상관)</dd></div>
+    <div><dt>합산 K와 층화 K</dt><dd>합산은 구시군의 표를 모두 더해 계산. 층화는 같은 투표구 안에서만 비교해 합침</dd></div>
+    <div><dt>보정 p값</dt><dd>여러 쌍을 함께 검정한 영향을 반영한 값(Holm). 합산 여섯 쌍, 층화 세 쌍에 각각 적용</dd></div>
+    <div><dt>출처</dt><dd>중앙선거관리위원회 18~21대 대통령선거 개표 결과와 개표상황표(주최 측 아카이브 수록본). K18to21Election2 커밋 f69eca3</dd></div>
+    <div><dt>AI 사용</dt><dd>코드 작성, 원본 판독, 문장 초안에 Claude, 검토에 Codex와 Gemini 사용. 수치는 공개한 코드로 재계산 가능</dd></div>
+  </dl>
+  <table class="tbl" id="tbl"></table>
+  <aside class="notes"><p>질문이 나오면 이 장을 엽니다. 오른쪽 표에 아홉 개 비교의 수치가 모두 있습니다.</p></aside>
+</section>
+</div>
+<script id="data" type="application/json">__DATA__</script>
+<script id="deck-engine">
+/*! deck_engine.js v1.0 · design-diversity 'HTML 발표' 공통 엔진 · 2026-11-28
+ * 팩은 이 파일을 <script id="deck-engine">에, deck_base.css를 <style id="deck-base">에 그대로 인라인한다.
+ * (python3 check_deck.py <slug> --sync 가 넣어 준다.) 수정 금지. 확장은 팩 스크립트에서 이벤트·API로 한다.
+ *
+ * 마크업  <div class="deck"><section class="slide" data-title="시장 규모" [data-theme="dark"] [data-steps="n"] [data-num="off"]>
+ *           … <aside class="notes">발표자 노트</aside></section> …</div>
+ * 캔버스  논리 1600×900px. 뷰포트에 맞춰 scale하고 남는 쪽은 --deck-letterbox로 채운다.
+ * 빌드    [data-step="1..n"]: 현재 단계 ≥ n이면 .on. 슬라이드에는 data-at="현재 단계".
+ *         기본 연출은 페이드(특이성 0). data-build="custom"이면 .on만 붙고 연출은 팩 CSS 몫. JS 전용 단계 수는 slide[data-steps].
+ * 조작    → Space PageDown ↓ 클릭 스와이프: 다음 빌드, 끝나면 다음 장 / ← PageUp ↑: 이전(앞 장은 빌드 완료 상태로)
+ *         Home End · 숫자+Enter 그 장 · F 전체화면 · S 발표자 보기(노트·다음 장·경과 시간·'새 창으로')
+ *         G 전체 장 그리드(화살표·Enter·클릭) · B 또는 . 화면 가림 · Esc 닫기
+ *         글쇠는 e.code 기준이라 한글 입력 상태에서도 동작한다.
+ *         input·select·textarea·contenteditable·[data-keys="own"]에 포커스가 있으면 키·스와이프를 가로채지 않는다.
+ *         a·button·label·input·[data-no-advance] 클릭은 넘기지 않는다.
+ * 주소    #/7(1부터) 동기화, 딥링크로 열 수 있다.
+ * 모드    ?export: 전 장을 최종 빌드로 세로 적층, 전환·애니메이션 없음(렌더·PDF용). 인쇄(@page 1600×900)도 같은 상태로 바꾼다.
+ *         prefers-reduced-motion: 전환 없음, 장에 들어가면 빌드가 끝난 상태.
+ * 이벤트  슬라이드 요소에서 발생하고 버블링된다. e.detail =
+ *         slidechange {index, from, prev, slide, step, steps, total, dir, instant}
+ *         stepchange  {index, from(직전 단계, -1=장 진입), slide, step, steps, total, dir, instant}
+ *         instant=true면 애니메이션·타이머 없이 그 단계의 최종 상태를 그린다(export·인쇄·그리드·뒤로 가기·reduced-motion).
+ *         핸들러는 (slide, step)만으로 상태를 다시 그릴 수 있어야 한다(멱등). 엔진 시작은 DOMContentLoaded라
+ *         팩 스크립트가 엔진 뒤에 있어도 첫 이벤트를 받는다.
+ * API     Deck.go(i[,step]) next() prev() · index step total steps(i) slides exporting reduced
+ *         Deck.on(type, fn(detail, e)) · grid([bool]) presenter([bool]) fullscreen()
+ * CSS 훅  .slide.is-active|is-past|is-future · .deck[data-theme=현재 장 data-theme] · .deck.is-grid
+ *         html.deck-export · html.deck-presenting · html[data-deck-ready]
+ */
+(() => {
+'use strict';
+const D = document, H = D.documentElement, W = window;
+const EXP = new URLSearchParams(location.search).has('export');
+const RMQ = W.matchMedia('(prefers-reduced-motion: reduce)'), RM = () => RMQ.matches;
+const OWN = 'input,textarea,select,[contenteditable]:not([contenteditable="false"]),[data-keys="own"]';
+const pad = n => String(n).padStart(2, '0');
+const mk = (tag, cls, html) => { const e = D.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
+const fire = (type, sl, d) => sl.dispatchEvent(new CustomEvent(type, { bubbles: true, detail: d }));
+const PANEL = '<header><b class="dp-pos"></b><button type="button" class="dp-time" title="눌러서 0부터 다시">00:00</button></header>' +
+  '<p class="dp-step"></p><div class="dp-notes"></div><p class="dp-next"></p>' +
+  '<footer><button type="button" class="dp-pop">새 창으로</button><button type="button" class="dp-close">닫기 · S</button></footer>';
+let deck, slides = [], STEPS = [], N = 0, cur = -1, step = 0;
+let isGrid = false, gsel = 0, gcols = 5, pres = false, pw = null, t0 = 0, timer = 0;
+let buf = '', bufT = 0, swiped = 0, tx = 0, ty = 0, panel, live, gotoEl, bar, gl;
+
+const stepsOf = sl => Math.max(+sl.dataset.steps || 0, ...[...sl.querySelectorAll('[data-step]')].map(e => +e.dataset.step || 0));
+function paint(i, s) {
+  const sl = slides[i]; sl.dataset.at = s;
+  sl.querySelectorAll('[data-step]').forEach(e => e.classList.toggle('on', +e.dataset.step <= s));
+}
+function finalize(i) {
+  const sl = slides[i], d = { index: i, slide: sl, step: STEPS[i], steps: STEPS[i], total: N, dir: 0, instant: true };
+  paint(i, STEPS[i]);
+  fire('slidechange', sl, Object.assign({ from: -1, prev: null }, d));
+  fire('stepchange', sl, Object.assign({}, d, { from: -1 }));
+}
+function go(i, s = 0, o = {}) {
+  if (!N || EXP) return;
+  i = Math.max(0, Math.min(N - 1, i | 0));
+  const max = STEPS[i], inst = !!o.instant || EXP || RM();
+  s = RM() ? max : Math.max(0, Math.min(max, s | 0));
+  const base = { index: i, slide: slides[i], step: s, steps: max, total: N, instant: inst };
+  if (i !== cur) {
+    const from = cur, dir = o.dir != null ? o.dir : Math.sign(i - from);
+    slides.forEach((sl, k) => {
+      const a = k === i;
+      sl.classList.toggle('is-active', a); sl.classList.toggle('is-past', k < i); sl.classList.toggle('is-future', k > i);
+      sl.inert = !a && !isGrid; sl.setAttribute('aria-hidden', String(!a));
+    });
+    cur = i; step = s; paint(i, s);
+    deck.dataset.theme = slides[i].dataset.theme || '';
+    fire('slidechange', slides[i], Object.assign({ from, prev: slides[from] || null, dir }, base));
+    fire('stepchange', slides[i], Object.assign({ from: -1, dir }, base));
+    live.textContent = `${i + 1} / ${N} · ${slides[i].dataset.title || ''}`;
+    if (location.hash !== '#/' + (i + 1)) history.replaceState(null, '', '#/' + (i + 1));
+  } else if (s !== step) {
+    const from = step; step = s; paint(i, s);
+    fire('stepchange', slides[i], Object.assign({ from, dir: Math.sign(s - from) }, base));
+  }
+  if (bar) bar.style.width = ((cur + 1) / N * 100) + '%';
+  fillPanel();
+}
+function next() { if (step < STEPS[cur] && !RM()) go(cur, step + 1); else if (cur < N - 1) go(cur + 1, 0, { dir: 1 }); }
+function prev() { if (step > 0 && !RM()) go(cur, step - 1); else if (cur > 0) go(cur - 1, STEPS[cur - 1], { dir: -1, instant: true }); }
+const hashIdx = () => { const m = /^#\/(\d+)/.exec(location.hash); return m ? Math.max(0, Math.min(N - 1, m[1] - 1)) : null; };
+
+function fit() {
+  if (EXP || !deck) return;
+  const aw = innerWidth - (pres ? panel.offsetWidth : 0);
+  deck.style.setProperty('--deck-scale', Math.min(aw / 1600, innerHeight / 900));
+  deck.style.setProperty('--deck-cx', aw / 2 + 'px');
+}
+
+/* G — 슬라이드 자체를 축소 배치한다(복제 없음). 다른 장은 최종 빌드 상태로 보인다. */
+function grid(v = !isGrid) {
+  if (EXP || v === isGrid) return;
+  isGrid = v; deck.classList.toggle('is-grid', v);
+  if (v) {
+    slides.forEach((sl, i) => { sl.inert = false; if (i !== cur) finalize(i); });
+    gsel = cur; layout();
+  } else {
+    slides.forEach((sl, i) => { sl.style.transform = ''; sl.inert = i !== cur; sl.classList.remove('is-sel'); });
+    gl.textContent = '';
+  }
+}
+function layout() {
+  gcols = N <= 12 ? 4 : N <= 20 ? 5 : 6;
+  const gap = 20, lab = 30, mx = 60, tw = (1600 - mx * 2 - gap * (gcols - 1)) / gcols, sc = tw / 1600, th = 900 * sc;
+  const rows = Math.ceil(N / gcols), top = Math.max(20, (900 - rows * (th + lab) - (rows - 1) * gap / 2) / 2);
+  deck.style.setProperty('--deck-gsc', sc); gl.textContent = '';
+  slides.forEach((sl, i) => {
+    const x = mx + (i % gcols) * (tw + gap), y = top + Math.floor(i / gcols) * (th + lab + gap / 2);
+    sl.style.transform = `translate(${x}px,${y}px) scale(${sc})`;
+    const l = gl.appendChild(mk('span', '', `${pad(i + 1)}  ${sl.dataset.title || ''}`));
+    l.style.cssText = `left:${x}px;top:${y + th + 7}px;width:${tw}px`;
+  });
+  select(gsel);
+}
+const select = i => { gsel = Math.max(0, Math.min(N - 1, i)); slides.forEach((sl, k) => sl.classList.toggle('is-sel', k === gsel)); };
+function pick(i) { grid(false); if (i !== cur) go(i, 0); }
+
+/* S — 발표자 보기: 화면 오른쪽 패널, '새 창으로'를 누르면 별도 창(듀얼 모니터용) */
+const panels = () => [pres && panel, pw && !pw.closed && pw.document.querySelector('.deck-panel')].filter(Boolean);
+function fillPanel() {
+  const ps = panels(); if (!ps.length) return;
+  const sl = slides[cur], nx = slides[cur + 1], n = sl.querySelector('.notes');
+  ps.forEach(p => {
+    p.querySelector('.dp-pos').textContent = `${pad(cur + 1)} / ${pad(N)} · ${sl.dataset.title || ''}`;
+    p.querySelector('.dp-step').textContent = STEPS[cur] ? `빌드 ${step} / ${STEPS[cur]}` : '빌드 없음';
+    p.querySelector('.dp-notes').innerHTML = n ? n.innerHTML : '<p>노트 없음</p>';
+    p.querySelector('.dp-next').textContent = nx ? `다음 → ${pad(cur + 2)} · ${nx.dataset.title || ''}` : '마지막 장';
+  });
+  clock();
+}
+function clock() {
+  const s = t0 ? Math.floor((Date.now() - t0) / 1000) : 0;
+  panels().forEach(p => { p.querySelector('.dp-time').textContent = `${pad(s / 60 | 0)}:${pad(s % 60)}`; });
+}
+function startClock() { if (!t0) t0 = Date.now(); clearInterval(timer); timer = setInterval(clock, 1000); }
+function presenter(v = !pres) {
+  if (EXP) return;
+  pres = v; panel.hidden = !v; H.classList.toggle('deck-presenting', v);
+  if (v) startClock(); else if (!pw || pw.closed) clearInterval(timer);
+  fit(); fillPanel();
+}
+function wire(p, win) {
+  p.querySelector('.dp-time').onclick = () => { t0 = Date.now(); clock(); };
+  p.querySelector('.dp-pop').onclick = popout;
+  p.querySelector('.dp-close').onclick = () => (win === W ? presenter(false) : win.close());
+}
+function popout() {
+  try {
+    const w = W.open('', 'deck-presenter', 'width=960,height=680');
+    if (!w) return;
+    const css = (D.getElementById('deck-base') || {}).textContent || '';
+    w.document.open();
+    w.document.write(`<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>발표자 보기 · ${D.title}</title><style>${css}</style></head><body class="deck-pw"><aside class="deck-panel" aria-label="발표자 보기">${PANEL}</aside></body></html>`);
+    w.document.close();
+    pw = w; wire(w.document.querySelector('.deck-panel'), w);
+    w.addEventListener('keydown', onKey);
+    w.addEventListener('pagehide', () => { if (pw === w) pw = null; });
+    presenter(false); startClock(); fillPanel();
+  } catch (e) { pw = null; }
+}
+function fullscreen() {
+  if (D.fullscreenElement || D.webkitFullscreenElement) (D.exitFullscreen || D.webkitExitFullscreen).call(D);
+  else { const f = H.requestFullscreen || H.webkitRequestFullscreen, r = f && f.call(H); if (r && r.catch) r.catch(() => {}); }
+}
+function setBuf(v) {
+  buf = v.slice(-3); gotoEl.textContent = buf ? '→ ' + buf : ''; gotoEl.classList.toggle('on', !!buf);
+  clearTimeout(bufT); if (buf) bufT = setTimeout(() => setBuf(''), 2500);
+}
+
+function onKey(e) {
+  if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return;
+  const t = e.target && e.target.closest ? e.target : null, c = e.code, k = e.key;
+  if (t && t.closest(OWN)) return;
+  if (t && t.closest('button,a[href],summary') && (k === 'Enter' || c === 'Space')) return;
+  if (isGrid) {
+    const mv = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: gcols, ArrowUp: -gcols }[c];
+    if (mv) select(gsel + mv);
+    else if (k === 'Enter' || c === 'Space') pick(gsel);
+    else if (c === 'Escape' || c === 'KeyG') grid(false);
+    else return;
+    return e.preventDefault();
+  }
+  const dg = /^(?:Digit|Numpad)(\d)$/.exec(c);
+  if (dg) { setBuf(buf + dg[1]); return e.preventDefault(); }
+  if (k === 'Enter' && buf) { go(+buf - 1, 0); setBuf(''); return e.preventDefault(); }
+  if (k === 'Backspace' && buf) { setBuf(buf.slice(0, -1)); return e.preventDefault(); }
+  switch (c) {
+    case 'ArrowRight': case 'ArrowDown': case 'PageDown': case 'Space': next(); break;
+    case 'ArrowLeft': case 'ArrowUp': case 'PageUp': prev(); break;
+    case 'Home': go(0); break;
+    case 'End': go(N - 1); break;
+    case 'KeyF': fullscreen(); break;
+    case 'KeyS': if (pw && !pw.closed) { pw.close(); pw = null; } else presenter(); break;
+    case 'KeyG': grid(); break;
+    case 'KeyB': case 'Period': H.classList.toggle('deck-black'); break;
+    case 'Escape': if (buf) setBuf(''); else if (H.classList.contains('deck-black')) H.classList.remove('deck-black'); else if (pres) presenter(false); else return; break;
+    default: return;
+  }
+  e.preventDefault();
+}
+
+function init() {
+  deck = D.querySelector('.deck'); if (!deck) return;
+  slides = [...deck.children].filter(e => e.classList.contains('slide')); N = slides.length; STEPS = slides.map(stepsOf);
+  deck.setAttribute('role', 'region'); deck.setAttribute('aria-roledescription', '프레젠테이션'); deck.setAttribute('aria-label', D.title);
+  slides.forEach((sl, i) => {
+    sl.setAttribute('role', 'group'); sl.setAttribute('aria-roledescription', '슬라이드');
+    sl.setAttribute('aria-label', `${i + 1} / ${N} · ${sl.dataset.title || ''}`);
+    if (sl.dataset.num !== 'off') sl.appendChild(mk('span', 'deck-num', `${pad(i + 1)} / ${pad(N)}`)).setAttribute('aria-hidden', 'true');
+  });
+  live = D.body.appendChild(mk('div', 'deck-sr')); live.setAttribute('aria-live', 'polite');
+  if (EXP) { H.classList.add('deck-export'); slides.forEach((_, i) => finalize(i)); H.dataset.deckReady = '1'; return; }
+  const ui = deck.appendChild(mk('div', 'deck-ui', '<div class="deck-progress"><i></i></div><div class="deck-goto" aria-hidden="true"></div>'));
+  bar = ui.querySelector('i'); gotoEl = ui.querySelector('.deck-goto');
+  gl = deck.appendChild(mk('div', 'deck-gl')); gl.setAttribute('aria-hidden', 'true');
+  panel = D.body.appendChild(mk('aside', 'deck-panel', PANEL)); panel.hidden = true; panel.setAttribute('aria-label', '발표자 보기'); wire(panel, W);
+  W.addEventListener('resize', fit); D.addEventListener('fullscreenchange', fit);
+  D.addEventListener('keydown', onKey);
+  D.addEventListener('click', e => {
+    const t = e.target; if (!t.closest || Date.now() - swiped < 500) return;
+    if (isGrid) { const sl = t.closest('.slide'); if (sl) pick(slides.indexOf(sl)); return; }
+    if (t.closest('.deck-panel,a,button,input,select,textarea,label,summary,[data-no-advance],[data-keys="own"]')) return;
+    if (String(W.getSelection ? W.getSelection() : '')) return;
+    next();
+  });
+  D.addEventListener('touchstart', e => { const p = e.changedTouches[0]; tx = p.clientX; ty = p.clientY; }, { passive: true });
+  D.addEventListener('touchend', e => {
+    if (isGrid || (e.target.closest && e.target.closest(OWN + ',.deck-panel'))) return;
+    const p = e.changedTouches[0], dx = p.clientX - tx, dy = p.clientY - ty;
+    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.2) { swiped = Date.now(); dx < 0 ? next() : prev(); }
+  }, { passive: true });
+  W.addEventListener('hashchange', () => { const h = hashIdx(); if (h != null && h !== cur) go(h, 0); });
+  W.addEventListener('beforeprint', () => { if (isGrid) grid(false); H.classList.add('deck-export'); slides.forEach((_, i) => finalize(i)); });
+  W.addEventListener('afterprint', () => { H.classList.remove('deck-export'); const i = cur, s = step; cur = -1; go(i, s, { instant: true, dir: 0 }); });
+  fit();
+  const h = hashIdx(); go(h == null ? 0 : h, 0, { dir: 0 });
+  H.dataset.deckReady = '1';
+}
+
+W.Deck = {
+  go: (i, s) => go(i, s || 0), next, prev,
+  get index() { return cur; }, get step() { return step; }, get total() { return N; },
+  steps: i => STEPS[i == null ? cur : i] || 0, get slides() { return slides; },
+  exporting: EXP, get reduced() { return RM(); },
+  on: (type, fn) => D.addEventListener(type, e => fn(e.detail, e)),
+  grid: v => grid(v), presenter: v => presenter(v), fullscreen
+};
+if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', init); else setTimeout(init, 0);
+})();
+</script>
+<script>
+const D = JSON.parse(document.getElementById('data').textContent);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)], $ = id => document.getElementById(id);
+const Y = ['18', '19', '20', '21'], YR = { 18: 2012, 19: 2017, 20: 2022, 21: 2025 };
+const NEAR = ['18-19', '19-20', '20-21'], FAR = ['18-20', '19-21', '18-21'], ALL = ['18-19', '18-20', '18-21', '19-20', '19-21', '20-21'];
+const f2 = v => (v + Math.sign(v) * 1e-9).toFixed(2), n0 = v => v.toLocaleString('ko-KR'), pad2 = n => String(n).padStart(2, '0'), lab = p => p.replace('-', '→') + '대';
+const ME = D.dist.findIndex(d => d.s === '서울' && d.g === '종로구');
+
+function chartCover(svg) {
+  const full = D.dist.map((d, i) => i).filter(i => Y.every(y => D.dist[i].k[y] != null)), x0 = 860, x1 = 1450, y0 = 150, y1 = 740;
+  const v = full.flatMap(i => Y.map(y => Math.log(D.dist[i].k[y]))), lo = Math.min(...v), hi = Math.max(...v);
+  const X = j => x0 + (YR[Y[j]] - 2012) / 13 * (x1 - x0), H = k => y1 - (Math.log(k) - lo) / (hi - lo) * (y1 - y0);
+  const line = i => Y.map((y, j) => (j ? 'L' : 'M') + X(j).toFixed(1) + ' ' + H(D.dist[i].k[y]).toFixed(1)).join('');
+  let s = [1, 1.5, 2].map(k => `<line class="${k === 1 ? 'ax' : 'gr'}" x1="${x0}" x2="${x1}" y1="${H(k)}" y2="${H(k)}"/><text class="tk" x="${x1 + 14}" y="${H(k) + 5}">K ${k}</text>`).join('');
+  s += full.filter(i => i !== ME).map(i => `<path class="th draw" pathLength="1" d="${line(i)}"/>`).join('') + `<path class="th me draw" pathLength="1" d="${line(ME)}"/>`;
+  s += Y.map((y, j) => `<text class="tk" x="${X(j)}" y="${y1 + 34}" text-anchor="middle">${y}대<tspan x="${X(j)}" dy="19">${YR[y]}</tspan></text>`).join('');
+  svg.innerHTML = s;
+}
+
+function buildExample(el) {
+  const d = D.dist[ME], [a, b, c, e] = d.t['21'];
+  el.innerHTML = `<h3>계산 예: 서울 종로구, 21대</h3><p>분류표<br>보수계 ${n0(c)} ÷ 민주계 ${n0(e)}<br><b class="num" style="font-size:44px;color:var(--ink)">${(c / e).toFixed(3)}</b></p>` +
+    `<p>재확인표<br>보수계 ${n0(a)} ÷ 민주계 ${n0(b)}<br><b class="num" style="font-size:44px;color:var(--ink)">${(a / b).toFixed(3)}</b></p>` +
+    `<p>K<br>${(a / b).toFixed(3)} ÷ ${(c / e).toFixed(3)}<br><b class="num" style="font-size:44px;color:var(--ink)"><mark>${f2(d.k['21'])}</mark></b></p>`;
+}
+
+function buildDist(el) {
+  const lo = .7, w = .1, n = 18, bins = Y.map(y => { const b = Array(n).fill(0); D.dist.forEach(d => { if (d.k[y] != null) b[Math.floor((d.k[y] - lo) / w + 1e-9)]++; }); return b; });
+  const top = Math.max(...bins.flat()), W = 336, base = 300, X = k => (k - lo) / (w * n) * W, H = c => c / top * 262;
+  el.innerHTML = Y.map((y, i) => {
+    const m = D.nat[y], mx = X(m.median);
+    return `<figure><figcaption>${y}대<small>${YR[y]}</small></figcaption><svg viewBox="0 0 ${W} 340" role="img" aria-label="${y}대 구시군별 K 분포, 중앙값 ${f2(m.median)}">` +
+      bins[i].map((c, j) => c ? `<rect class="${j > 2 ? 'hi' : 'lo'}" x="${X(lo + j * w) + 1}" y="${base - H(c)}" width="${W / n - 2}" height="${H(c)}"><title>${c}곳</title></rect>` : '').join('') +
+      `<line class="ax" x1="0" x2="${W}" y1="${base}" y2="${base}"/>` + [1, 1.5, 2, 2.5].map(k => `<text class="tk" x="${X(k)}" y="${base + 24}" text-anchor="${k === 2.5 ? 'end' : 'middle'}">${k}</text>`).join('') +
+      `<line class="lead" x1="${mx}" x2="${mx}" y1="8" y2="${base}" stroke-dasharray="4 4"/><text class="an b" x="${mx + 8}" y="18">중앙값 ${f2(m.median)}</text></svg>` +
+      `<p><b>${m.over1} / ${m.n}</b>K가 1보다 큰 구시군</p></figure>`;
+  }).join('');
+}
+
+const SC = { l: 60, r: 800, t: 40, b: 580 };
+let PTS = [];
+function chartScatter(svg) {
+  const q = D.pairs['20-21'], raw = y => q.i.map(i => Math.log(D.dist[i].k[y]));
+  const span = v => { const a = Math.min(...v), b = Math.max(...v), g = (b - a) * .05; return [a - g, b + g]; };
+  const fit = (v, e, a, b) => a + (v - e[0]) / (e[1] - e[0]) * (b - a);
+  const share = i => { const [a, b, c, e] = D.dist[i].t['21']; return (a + c) / (a + b + c + e); };
+  const top = new Set([...q.i].sort((a, b) => share(b) - share(a)).slice(0, Math.floor(q.i.length / 4)));
+  const axis = (cls, X, Z, ticks, fmt, name) => {
+    const ex = span(X), ez = span(Z); let s = `<g class="${cls}">`;
+    ticks.filter(v => v > ex[0] && v < ex[1]).forEach(v => { const x = fit(v, ex, SC.l, SC.r); s += `<line class="gr" x1="${x}" x2="${x}" y1="${SC.t}" y2="${SC.b}"/><text class="tk" x="${x}" y="${SC.b + 24}" text-anchor="middle">${fmt(v)}</text>`; });
+    ticks.filter(v => v > ez[0] && v < ez[1]).forEach(v => { const y = fit(v, ez, SC.b, SC.t); s += `<line class="gr" x1="${SC.l}" x2="${SC.r}" y1="${y}" y2="${y}"/><text class="tk" x="${SC.l - 10}" y="${y + 5}" text-anchor="end">${fmt(v)}</text>`; });
+    return [s + `<text class="axt" x="${SC.l}" y="20">21대 ${name}</text><text class="axt" x="${SC.r}" y="${SC.b + 50}" text-anchor="end">20대 ${name}</text></g>`, q.i.map((_, j) => [fit(X[j], ex, SC.l, SC.r), fit(Z[j], ez, SC.b, SC.t)])];
+  };
+  const [a, p0] = axis('axr', raw('20'), raw('21'), [.8, 1, 1.2, 1.5, 1.8].map(Math.log), v => Math.exp(v).toFixed(1), 'K(로그 간격 눈금)');
+  const [c, p1] = axis('axc', q.x, q.y, [-.4, -.2, 0, .2, .4], v => (v > 0 ? '+' : '') + v.toFixed(1), '로그 K에서 지역 조건을 제거한 값');
+  PTS = [p0, p1]; const r = D.res.main['20-21'];
+  svg.innerHTML = a + c + q.i.map((i, j) => `<circle class="dt${top.has(i) ? ' top' : ''}" data-j="${j}" r="6"/>`).join('') +
+    `<text class="call axr" x="${SC.l + 20}" y="100">${f2(r.raw)}</text><text class="call axc" x="${SC.l + 20}" y="100">${f2(r.r)}</text>`;
+}
+function sceneScatter(sl, s) { const p = PTS[s >= 2 ? 1 : 0]; $$('.dt', sl).forEach(c => { const [x, y] = p[+c.dataset.j]; c.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`; }); }
+
+const BX = v => 150 + v * 940, ORD = NEAR.concat(FAR);
+function chartBars(svg) {
+  let s = `<text class="axt" x="150" y="16">로그 K의 상관</text>`;
+  [0, .2, .4, .6, .8].forEach(v => { s += `<line class="${v ? 'gr' : 'ax'}" x1="${BX(v)}" x2="${BX(v)}" y1="52" y2="640"/><text class="tk" x="${BX(v)}" y="42" text-anchor="middle">${v}</text>`; });
+  s += ALL.map(p => { const m = D.res.main[p]; return `<g class="row${NEAR.includes(p) ? ' nr' : ''}" data-p="${p}"><text class="rl" x="112" y="26" text-anchor="end">${lab(p)}</text><rect class="bw" x="150" y="4" width="${m.raw * 940}" height="32"/><line class="rt0" x1="${BX(m.raw)}" x2="${BX(m.raw)}" y1="0" y2="40"/><line class="wh" data-step="3" x1="${BX(m.lo)}" x2="${BX(m.hi)}" y1="20" y2="20"/><text class="vt" x="0" y="27"></text></g>`; }).join('');
+  svg.innerHTML = s + `<g data-step="2"><text class="an b" x="160" y="80">연속한 선거</text><text class="an b" x="160" y="378">건너뛴 선거</text></g>`;
+}
+function sceneBars(sl, s) {
+  $$('.row', sl).forEach(g => {
+    const p = g.dataset.p, m = D.res.main[p], k = s >= 2 ? ORD.indexOf(p) : ALL.indexOf(p), v = s ? m.r : m.raw, t = g.querySelector('.vt');
+    g.style.transform = `translate(0px,${s >= 2 ? 96 + k * 82 + (k > 2 ? 52 : 0) : 76 + k * 94}px)`;
+    g.querySelector('.bw').style.width = v * 940 + 'px';
+    t.textContent = f2(v) + (s >= 3 ? ` (${f2(m.lo)}~${f2(m.hi)})` : ''); t.style.transform = `translate(${BX(s >= 3 ? m.hi : v) + 12}px,0px)`;
+  });
+}
+
+function chartStrat(svg) {
+  const X = v => 130 + v / .7 * 700; let s = `<text class="axt" x="130" y="16">통제 상관</text><circle class="w" cx="430" cy="11" r="7"/><text class="an" x="446" y="16">같은 지역 선거일 합산 K</text><circle class="y" cx="660" cy="11" r="7"/><text class="an" x="676" y="16">층화 K와 95% 구간</text>`;
+  [0, .2, .4, .6].forEach(v => { s += `<line class="${v ? 'gr' : 'ax'}" x1="${X(v)}" x2="${X(v)}" y1="40" y2="530"/><text class="tk" x="${X(v)}" y="556" text-anchor="middle">${v}</text>`; });
+  ['19-20', '20-21', '19-21'].forEach((p, i) => {
+    const a = D.res.day[p], b = D.res.strat[p], y = 120 + i * 160;
+    s += `<text class="lb" x="0" y="${y}">${lab(p)}</text><text class="an" x="0" y="${y + 24}">${b.n}곳</text><line class="wh" x1="${X(b.lo)}" x2="${X(b.hi)}" y1="${y}" y2="${y}"/>` +
+      `<circle class="w" cx="${X(a.r)}" cy="${y - 34}" r="10"/><text class="vt" x="${X(a.r) + 20}" y="${y - 27}" style="fill:var(--ink-3)">${f2(a.r)}</text><circle class="y" cx="${X(b.r)}" cy="${y}" r="12"/><text class="vt" x="${X(b.r)}" y="${y + 40}" text-anchor="middle">${f2(b.r)}</text>`;
+  });
+  svg.innerHTML = s;
+}
+
+const GR = [['18대', 26], ['20대', 20], ['21대', 40]];
+function chartSheets(svg) {
+  let m = 0, s = '';
+  GR.forEach(([, n], g) => { for (let j = 0; j < n; j++, m++) s += `<rect class="c${g ? ' k4' : ''}" width="38" height="38" style="--m:${m}" data-a="${140 + (m % 12) * 48},${110 + Math.floor(m / 12) * 48}" data-b="${20 + g * 290 + (j % 4) * 48},${70 + Math.floor(j / 4) * 48}"/>`; });
+  s += `<g data-step="1">` + GR.map(([t, n], g) => `<text class="lb" x="${20 + g * 290}" y="28">${t}</text><text class="an" x="${20 + g * 290}" y="52">${n}장</text>`).join('') + `</g>`;
+  s += `<g data-step="2"><text class="an" x="20" y="430">합계와 공식 득표 대조</text><text class="an" x="310" y="334">네 칸까지 대조</text><text class="an" x="600" y="574">네 칸까지 대조</text></g>`;
+  svg.innerHTML = s + `<g data-step="3"><text class="an b" x="20" y="492">86장 중 불일치</text><text class="big0" x="18" y="556">0</text></g>`;
+}
+function sceneSheets(sl, s) { $$('.c', sl).forEach(c => { const [x, y] = (s ? c.dataset.b : c.dataset.a).split(','); c.style.transform = `translate(${x}px,${y}px)`; }); }
+
+function buildTable(el) {
+  const row = (p, m, t) => `<tr><td>${lab(p)} ${t}</td><td>${m.n}</td><td>${f2(m.raw)}</td><td>${f2(m.r)}</td><td>${f2(m.lo)}~${f2(m.hi)}</td><td>${m.holm < .001 ? '0.001 미만' : (m.holm + 1e-9).toFixed(3)}</td></tr>`;
+  el.innerHTML = '<thead><tr><th>선거 쌍</th><th>구시군</th><th>단순 상관</th><th>통제 상관</th><th>95% 구간</th><th>보정 p값</th></tr></thead><tbody>' +
+    ORD.map(p => row(p, D.res.main[p], '합산')).join('') + ['19-20', '20-21', '19-21'].map(p => row(p, D.res.strat[p], '층화')).join('') + '</tbody>';
+}
+
+function stack(sl, s) {
+  const n = +sl.dataset.steps + 1;
+  $$('.stack', sl).forEach(st => { const ps = [...st.children], k = Math.min(s, ps.length - 1); ps.forEach((e, i) => e.classList.toggle('cur', i === k)); st.style.transform = `translateY(${ps[0].offsetTop - ps[k].offsetTop}px)`; });
+  $$('.rail i', sl).forEach(t => { t.style.height = 100 / n + '%'; t.style.transform = `translateY(${s * 100}%)`; });
+  $$('.stepno', sl).forEach(e => { e.textContent = `${pad2(s + 1)} / ${pad2(n)}`; });
+}
+const SCENE = { scatter: sceneScatter, bars: sceneBars, sheets: sceneSheets };
+function render(sl, s, snap) {
+  if (snap) sl.classList.add('snap');
+  stack(sl, s); SCENE[sl.dataset.scene](sl, s);
+  if (snap) { void sl.offsetWidth; requestAnimationFrame(() => requestAnimationFrame(() => sl.classList.remove('snap'))); }
+}
+Deck.on('stepchange', d => { if (d.slide.dataset.scene) render(d.slide, d.step, d.instant || d.from === -1); });
+chartCover($('ch-cover')); buildExample($('ex')); buildDist($('dist')); chartScatter($('ch-scatter')); chartBars($('ch-bars')); chartStrat($('ch-strat')); chartSheets($('ch-sheets')); buildTable($('tbl'));
+if (document.fonts) document.fonts.ready.then(() => $$('.slide[data-scene]').forEach(sl => render(sl, +(sl.dataset.at || 0), true)));
+</script>
+</body>
+</html>

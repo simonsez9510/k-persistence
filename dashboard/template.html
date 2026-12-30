@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>K값은 같은 지역에서 반복되는가</title>
+<meta name="description" content="18~21대 대통령선거 구시군별 K값의 선거 간 반복 여부 분석. 지방자치혁신연구원.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+html,body{background:#dadada}
+:root{color-scheme:light;--ink:#111;--bg:#f4f4f2;--accent:#111;--text:#111;--body-c:#3a3a3a;--muted:#5c5c5c;--border:#d3d3d0;--tone:#dcdcd9;--dot:rgba(17,17,17,.3);
+--num:"Archivo","Pretendard Variable",sans-serif;--body:"Pretendard Variable",Pretendard,"Malgun Gothic",system-ui,sans-serif;--pad:clamp(20px,4vw,57px);--ease:cubic-bezier(.16,1,.3,1)}
+.dark{--bg:#000;--accent:#f4f4f4;--text:#f4f4f4;--body-c:#c9c9c9;--muted:#a3a3a3;--border:rgba(255,255,255,.18);background:#000;color:var(--body-c)}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;color:var(--body-c);font:400 17px/1.7 var(--body);letter-spacing:-.01em;word-break:keep-all;overflow-wrap:break-word}
+.wrap{max-width:calc(1326px + 2*var(--pad));margin:0 auto;padding:0 var(--pad)}
+h1,h2,h3{color:var(--text);margin:0;text-wrap:balance}
+header{position:absolute;top:0;left:0;right:0;z-index:5;padding-top:32px}header .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.org{display:inline-flex;align-items:center;gap:.55em;font:500 20px/1 var(--body);border:.1em solid #0F1013;padding:.2em .6em .2em .2em;background:#fff;color:#0F1013;white-space:nowrap}.org i{font-style:normal;background:#0F1013;color:#fff;padding:.16em .5em .2em}
+nav{display:flex;background:#fff;border-radius:9999px;padding:4px}nav a{color:var(--ink);text-decoration:none;font-size:15px;font-weight:500;line-height:40px;padding:2px 18px;border-radius:9999px;transition:background .25s,color .25s}nav a:hover,nav a:focus-visible{background:#111;color:#fff}
+.hero{position:relative;background:#dadada;overflow:hidden}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,8fr);gap:40px;min-height:min(938px,100vh);padding-top:132px;padding-bottom:44px;align-items:stretch}
+.hl{display:flex;flex-direction:column}
+h1{font-size:clamp(3rem,6.1vw,5.6rem);font-weight:700;line-height:1.02;letter-spacing:-.06em}h1 span{display:block;overflow:hidden;padding-bottom:.08em}h1 span b{display:block;font-weight:inherit}
+.lead{max-width:25em;margin:28px 0 24px;color:#333}
+.btn{display:inline-flex;align-items:center;gap:14px;align-self:flex-start;background:#111;color:#fff;text-decoration:none;font-weight:500;font-size:16px;padding:0 20px;min-height:48px;border-radius:8px;transition:transform .2s}.btn:hover{transform:translateY(-1px)}.bs{display:flex;flex-wrap:wrap;gap:10px}.b2{background:none;color:#111;box-shadow:inset 0 0 0 1.5px #111}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#cbcbcb;border-radius:12px;padding:6px;margin-top:auto}.duo div{border-radius:8px;padding:18px 16px 14px;min-height:150px;display:flex;flex-direction:column;justify-content:space-between;font-size:15px;line-height:1.45;background:#ececea;color:#333}.duo div:first-child{background:#161616;color:#d0d0d0}.duo b{font:600 clamp(25px,2.3vw,34px)/1 var(--num);letter-spacing:-.05em;color:#111;white-space:nowrap}.duo div:first-child b{color:#fff}
+.hr{display:flex;flex-direction:column;min-width:0}.hr p{margin:6px 0 0 auto;max-width:27em;text-align:right;font-size:15px;line-height:1.55;color:#444}.hr p b{color:#111;font-weight:600}
+#strands{flex:1;min-height:0;cursor:crosshair}#strands svg{height:100%}#strands path{fill:none;stroke:#111;stroke-opacity:.17;stroke-width:1.3}#strands path.on{stroke-opacity:1;stroke-width:4}#strands path.hov{stroke-opacity:1;stroke-width:3}#strands text{fill:#444;font-size:15px}
+.bar{border-bottom:1px solid var(--border)}.bar .wrap{min-height:96px;display:flex;align-items:center;justify-content:space-between;gap:8px 24px;flex-wrap:wrap;font-size:15px;font-weight:500;color:var(--text)}.bar span+span{color:var(--muted)}
+.state{padding-top:clamp(88px,11vw,170px);padding-bottom:clamp(72px,8vw,120px);text-align:center}.state h2{max-width:17.5em;margin:0 auto;font-size:clamp(1.85rem,3.9vw,3.5rem);font-weight:600;line-height:1.36;letter-spacing:-.045em}.state p{max-width:43em;margin:clamp(40px,6vw,88px) auto 0}.state p+p{margin-top:20px;color:var(--muted);font-size:16px}
+.panel{border:1px solid rgba(255,255,255,.28);border-radius:14px;padding:36px;display:grid;grid-template-columns:7fr 5fr;gap:48px;align-items:stretch}.panel h2{font-size:clamp(1.8rem,3vw,2.7rem);font-weight:500;line-height:1.22;letter-spacing:-.045em}.panel .note{margin:8px 0 28px}.panel .note:last-child{margin:24px 0 0}
+.stats{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:12px}.stats div{border-radius:10px;padding:22px;background:#242424;color:#c9c9c9;display:flex;flex-direction:column;justify-content:space-between;gap:20px;font-size:15px;line-height:1.5}.stats b{font:600 clamp(34px,3.6vw,50px)/1 var(--num);letter-spacing:-.05em;color:#fff;white-space:nowrap}.stats b small{font:500 .42em var(--body);letter-spacing:0;margin-left:.25em}.stats div:first-child{grid-column:1/-1;background:#d6d6d6;color:#333}.stats div:first-child b{color:#111}
+.panelwrap{padding-bottom:clamp(80px,10vw,150px)}
+.light{background:var(--bg)}section{padding-top:clamp(72px,8.5vw,128px)}.last{padding-bottom:clamp(80px,9vw,136px)}
+.sh{margin-bottom:40px;display:grid;grid-template-columns:7fr 5fr;gap:20px 64px;align-items:end}.sh h2{font-size:clamp(1.95rem,3.8vw,3.4rem);font-weight:600;line-height:1.16;letter-spacing:-.05em}.sh p{margin:0;font-size:16px}
+.g{display:grid;grid-template-columns:8fr 4fr;gap:56px;align-items:start}
+.ctl{display:flex;flex-wrap:wrap;gap:12px 20px;margin-bottom:28px;align-items:end}
+.seg{display:flex;background:#fff;border-radius:9999px;padding:4px}.seg button{font:500 15px var(--body);background:none;border:0;border-radius:9999px;padding:0 18px;min-height:44px;color:#333;cursor:pointer;transition:background .25s,color .25s}.seg button:hover{background:#e6e6e3}.seg button[aria-pressed=true]{background:#111;color:#fff}
+label{font-size:15px;color:var(--muted);display:block}select{display:block;margin-top:6px;font:500 17px var(--body);color:#111;background:#fff;border:0;border-radius:8px;padding:8px 14px;min-height:48px;min-width:11em}
+:focus-visible{outline:2px solid var(--text);outline-offset:3px}
+figure{margin:0}figcaption,.note{font-size:15px;color:var(--muted);line-height:1.65;margin-top:16px}
+svg{display:block;width:100%;height:auto;font-family:var(--body);overflow:visible}svg text{fill:var(--muted);font-size:14px}svg text.k{fill:var(--text);font-weight:600}
+.pt{fill:var(--dot)}.pt.on{fill:#111;stroke:var(--bg);stroke-width:3}.pt:hover{fill:#111}
+.side .big{font:600 clamp(84px,9vw,132px)/.9 var(--num);letter-spacing:-.07em;color:var(--text);margin:0}.side p{margin:20px 0;font-size:16px}
+.tw{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:15px;line-height:1.6;font-variant-numeric:tabular-nums}th{font-weight:600;color:var(--text);text-align:left;border-bottom:1px solid var(--text);padding:10px 16px 10px 0;vertical-align:bottom}td{border-bottom:1px solid var(--border);padding:13px 16px 13px 0;vertical-align:top}td:first-child{color:var(--text);font-weight:600;white-space:nowrap}th.n,td.n{text-align:right;white-space:nowrap}tr>:last-child{padding-right:0}#verify table{min-width:720px}
+details{margin-top:20px}summary{cursor:pointer;font-weight:600;color:var(--text);padding:10px 0}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:36px 64px}h3{font-size:22px;font-weight:600;line-height:1.4;letter-spacing:-.03em;margin:0 0 14px}ul{padding:0;margin:0;list-style:none}li{border-top:1px solid var(--border);padding:13px 0}
+#tip{position:fixed;pointer-events:none;background:#111;color:#fff;font-size:14px;line-height:1.5;padding:8px 12px;border:1px solid rgba(255,255,255,.35);border-radius:8px;opacity:0;z-index:9;max-width:260px}
+footer{font-size:15px;padding:44px 0 56px;border-top:1px solid var(--border)}footer .org{background:none;border-color:#fff;color:#fff;margin-bottom:20px}footer .org i{background:#fff;color:#0F1013}footer p{margin:0 0 6px}.meta{display:flex;flex-wrap:wrap;gap:4px 24px}
+@media(prefers-reduced-motion:no-preference){h1 b{animation:up 1s var(--ease) both}h1 span:nth-child(2) b{animation-delay:.11s}h1 span:nth-child(3) b{animation-delay:.22s}.lead,.btn,.duo,.hr p{animation:rise .8s var(--ease) .35s both}#strands .draw path{stroke-dasharray:1;animation:draw 1.5s var(--ease) both}}
+@keyframes up{from{transform:translateY(105%)}}@keyframes rise{from{opacity:0;transform:translateY(14px)}}@keyframes draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@media(max-width:1000px){.hero .wrap,.g,.sh,.panel{grid-template-columns:minmax(0,1fr)}.hero .wrap{min-height:0}.duo{margin-top:32px}.hr p{margin:0 0 16px;text-align:left}.sh{align-items:start}}
+@media(max-width:640px){header{padding-top:18px}header .org{font-size:18px}nav{width:100%;justify-content:space-between}nav a{padding:2px 11px}.hero .wrap{padding-top:158px}h1{font-size:15.2vw}.two{grid-template-columns:1fr;gap:36px}.panel{padding:24px 18px;gap:32px}.stats{grid-template-rows:auto}.seg{display:grid;grid-template-columns:repeat(3,1fr);width:100%;border-radius:24px}.seg button{padding:0 6px}.seg.b2{grid-template-columns:1fr 1fr}svg text{font-size:15px}select{min-width:0;width:100%}.ctl label{flex:1}.bar .wrap{padding-top:18px;padding-bottom:18px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><span class="org"><i>지방자치</i>혁신연구원</span><nav aria-label="본문 이동"><a href="#pairs">비교</a><a href="#scatter">산점도</a><a href="#lookup">우리 지역</a><a href="#verify">검증</a><a href="#limits">한계</a><a href="report.html">보고서</a></nav></div></header>
+<main>
+<div class="hero"><div class="wrap">
+ <div class="hl">
+  <h1><span><b>K값은</b></span><span><b>같은 지역에서</b></span><span><b>반복되는가</b></span></h1>
+  <p class="lead">18~21대 대통령선거 개표 자료로 구시군마다 K를 계산하고, K가 높은 지역이 다른 선거에서도 높은지 비교했습니다.</p>
+  <div class="bs"><a class="btn" href="#lookup">우리 지역 찾기 <span aria-hidden="true">↓</span></a><a class="btn b2" href="report.html">보고서 슬라이드 <span aria-hidden="true">→</span></a></div>
+  <div class="duo"><div><b id="rn"></b><span>연속한 선거 사이의 상관<br>(지역 조건 통제)</span></div><div><b id="rf"></b><span>건너뛴 선거 사이의 상관<br>(지역 조건 통제)</span></div></div>
+ </div>
+ <div class="hr"><p><b>선 하나가 구시군 한 곳의 K입니다.</b> 네 선거 자료가 모두 있는 <span id="ns"></span>곳, 굵은 선은 <span id="who"></span>. 선을 누르면 지역이 바뀝니다.</p><div id="strands"></div></div>
+</div></div>
+<div class="dark">
+<div class="bar"><div class="wrap"><span>18~21대 대통령선거, 2012~2025</span><span>중앙선거관리위원회 개표 자료</span></div></div>
+<div class="wrap state"><h2 id="state">K가 높은 지역은 바로 다음 대선에서도 높은 경향이 있었습니다. 한 번 이상 건너뛴 대선에서는 그 경향이 약했습니다.</h2>
+ <p>K = (재확인표의 보수계/민주계 득표비) ÷ (분류표의 보수계/민주계 득표비). 재확인표는 분류기가 후보를 정하지 못해 사람이 다시 확인한 투표지(미분류표)입니다. K가 1보다 크면 두 후보만 놓고 볼 때 재확인표의 보수계 득표비가 분류표보다 높다는 뜻입니다. 이 값만으로 원인이나 개표의 이상 여부를 판단할 수 없습니다.</p><p>득표 구도, 재확인표 비율, 규모, 시도를 통제한 2012년과 2025년의 상관은 0.15입니다.</p></div>
+<div class="wrap panelwrap"><div class="panel"><div><h2>연속한 선거와 건너뛴 선거</h2><p class="note">구도·재확인표 비율·규모·시도를 통제한 로그 K 상관</p><div id="hero"></div><p class="note">막대는 쌍마다 자료가 있는 구시군 232~247곳으로 계산. 네 선거 자료가 모두 있는 231곳으로 맞추면 연속한 세 쌍의 평균이 건너뛴 세 쌍보다 0.19 높음(95% 구간 0.11~0.29). 결과를 본 뒤 추가한 탐색 분석.</p></div>
+ <div class="stats"><div><b>235~252<small>곳</small></b><span>선거별로 분석한 구시군</span></div><div><b>6<small>쌍</small></b><span>비교한 선거 쌍</span></div><div><b>86<small>장</small></b><span>원본 이미지 대조, 불일치 0. 대조 범위는 검증 절에 있음</span></div></div></div></div>
+</div>
+<div class="light">
+
+<div class="wrap">
+<section id="pairs"><div class="sh"><h2>단순 상관은 0.44~0.74, 지역 조건을 통제하면 0.11~0.37</h2><p>K는 지역의 득표 구도(분류표의 보수계/민주계 득표비)와 함께 움직입니다. 구도는 선거마다 비슷하게 유지되므로 단순 상관만 보면 반복이 실제보다 크게 보입니다. 두 선거의 구도, 재확인표와 분류표의 비, 두 후보 득표 규모, 시도를 모두 통제한 값을 결론에 썼습니다. 상관은 모두 로그 K로 계산했습니다.</p></div>
+ <figure><div id="forest"></div><figcaption>그림 1. 채운 점은 구시군 합산 K의 통제 상관, 빈 점은 선거일 투표구 층화 K의 통제 상관, 세로 눈금은 통제하지 않은 단순 상관. 가로선은 95% 부트스트랩 구간. 18대는 투표구별 분류·재확인 자료가 없어 층화 K 없음. 층화 K는 비교한 구시군이 달라(103·242·101곳) 채운 점과 높낮이를 바로 견줄 수 없음.</figcaption></figure>
+ <details><summary>표로 보기</summary><div class="tw" id="ftable"></div></details>
+</section>
+
+<section id="scatter"><div class="sh"><h2>선거 쌍을 골라 통제 전후를 비교</h2></div>
+ <div class="ctl"><div class="seg" id="pbtn" role="group" aria-label="선거 쌍"></div><div class="seg b2" id="mbtn" role="group" aria-label="통제 여부"><button data-m="0" aria-pressed="false">통제 전</button><button data-m="1" aria-pressed="true">통제 후</button></div></div>
+ <div class="g"><figure><div id="sc"></div><figcaption id="sccap"></figcaption></figure>
+ <div class="side"><p class="big" id="bigr"></p><p id="bigt"></p><p class="note">점에 커서를 올리거나 누르면 지역 이름과 K가 표시됩니다. 아래 「우리 지역 K」에서 고른 지역은 그 선거 쌍에 자료가 있으면 진한 점으로 나옵니다.</p></div></div>
+</section>
+
+<section id="lookup"><div class="sh"><h2>구시군을 고르면 네 선거의 K가 나옵니다</h2></div>
+ <div class="ctl"><label>시도<select id="sido"></select></label><label>구시군<select id="gu"></select></label></div>
+ <div class="g"><figure><div id="line"></div><figcaption>그림 3. 선은 고른 지역, 짧은 가로 눈금은 분석에 포함한 구시군의 중앙값, 연한 띠는 가운데 80% 범위. 재확인표가 적은 지역은 몇 표 차이로도 K가 크게 바뀜.</figcaption></figure><div class="tw" id="ltable"></div></div>
+</section>
+
+<section id="verify" class="last"><div class="sh"><h2>공식 결과와 합계를 맞추고, 원본 이미지를 판독해 대조했습니다</h2></div>
+ <div class="tw"><table><thead><tr><th>선거</th><th>구시군 합계와 선관위 공식 득표</th><th>원본 개표상황표 대조</th><th>분석에 쓴 구시군</th></tr></thead><tbody>
+ <tr><td>18대 (2012)</td><td>251곳 중 251곳 완전 일치</td><td>26장. 원본의 분류+미분류=계, 계는 투표구별 공식 득표와 일치. 투표구별 분류·미분류 자료가 없어 두 칸을 따로 대조하지는 못함</td><td class="n">251</td></tr>
+ <tr><td>19대 (2017)</td><td>분류기 개표분만 있어 완전 일치 0곳. 250곳 중 229곳은 차이 2% 미만, 21곳은 2% 이상</td><td>이미지 대조 없음. 투표구 기록의 합과 구시군 자료는 245곳 일치, 5곳 불일치</td><td class="n">250</td></tr>
+ <tr><td>20대 (2022)</td><td>사용한 235곳 중 129곳 완전 일치, 106곳은 차이 2% 미만. 2% 이상 다르거나 경계가 맞지 않는 곳, 주최 측이 제외를 권고한 제천시는 제외</td><td>20장 120칸(분류·재확인·최종), 불일치 0. 층화 K에 쓴 판독 자료와 비교</td><td class="n">235</td></tr>
+ <tr><td>21대 (2025)</td><td>자료에 있는 252곳 모두 완전 일치(울릉군은 자료에 없음). 전체 행의 합계 기준이며, K 계산에서는 분류기를 쓰지 않은 수작업 개표 등 763개 행(두 후보 득표의 1.9%) 제외</td><td>40장 240칸(분류·재확인·최종), 불일치 0</td><td class="n">252</td></tr></tbody></table></div>
+ <p class="note">20대 표본은 자동 검산과 공식 득표 대조를 통과한 장에서, 21대 표본은 원본 파일이 하나로 특정되는 행에서만 뽑았습니다. 통과하지 못한 장의 오류율은 이 표본으로 알 수 없습니다. 18대는 전국 무작위 20장과 울릉군 6장입니다. 울릉군은 분석 자료에서 원본 6장의 합을 뺀 후보별 득표가 표본에 없는 서면 제2투표구의 공식 득표와 같습니다. 20대는 구시군 분석 자료와 원본 판독 합산의 K를 견줄 수 있는 132곳에서 상관이 0.975였고, 판독 범위가 달라 완전히 같지는 않습니다.</p>
+ <div class="two" style="margin-top:40px"><div><h3>결론을 바꾸지 않은 점검</h3><ul><li>19대 투표구 합이 어긋난 5곳과 20대 재확인표 차이가 큰 계룡시를 빼도 유의한 쌍은 같은 5쌍</li><li>19대에서 공식 득표와 2% 이상 다른 21곳을 빼도 연속한 세 쌍 0.32~0.39, 건너뛴 세 쌍 0.11~0.20이며 유의한 쌍은 같은 5쌍</li><li>같은 투표구 안에서만 두 후보를 비교한 층화 K에서도 비교 가능한 세 쌍 모두 양의 상관</li><li>구도만 통제한 별도 모형에서, 지역마다 독립인 오차를 가정한 모의실험의 95% 범위(약 ±0.14)를 여섯 쌍의 상관(0.19~0.48)이 모두 벗어남</li></ul></div><div><h3>기준에 따라 달라지는 것</h3><ul><li>여섯 쌍만 함께 보정하면 5쌍 유의(18-20대 제외)</li><li>층화 K 세 쌍까지 아홉 검정을 한꺼번에 보정하면 합산 18-20대(0.148), 합산 18-21대(0.062), 층화 19-21대(0.073)는 5% 기준을 넘기고, 층화 20-21대(0.049)는 경계에 있음</li><li>연속한 세 쌍과 19-21대의 합산 K, 층화 19-20대는 두 보정 방식에서 모두 유의</li><li>19대 기록에 빈칸이 있는 투표구를 빼면 층화 19-21대는 p값 0.055</li></ul></div></div>
+</section>
+</div></div>
+<div class="dark"><div class="wrap">
+<section id="limits" class="last"><div class="sh"><h2>이 자료로 말할 수 없는 것</h2></div>
+ <div class="two"><ul><li>반복의 원인. 연령, 기표 습관, 분류기 기종과 운영 방식, 재확인 절차를 구분할 자료가 없음</li><li>개표의 정확성이나 부정 여부. K는 두 표 묶음의 득표비를 비교한 값이며 오류율이 아님</li><li>읍면동 단위의 반복. 20-21대는 0.11로 유의하지만 나머지 두 쌍은 0과 구별되지 않고, 표가 적어 오차가 크므로 결론을 내지 않음</li></ul><ul><li>이웃한 지역끼리 비슷한 경향은 시도 구분으로만 통제. 이 때문에 구간이 실제보다 좁을 수 있음</li><li>19대는 제3후보 득표가 컸으나 두 후보만 비교</li><li>20대 층화 K는 검산과 공식 득표 대조를 통과한 선거일 투표구가 5개 이상인 103곳만 포함</li><li>연속한 세 쌍 중 두 쌍은 민주계 후보가 같아, 연속과 건너뜀의 차이에 후보의 영향이 섞였을 수 있음</li><li>주최 측 21대 투표구 자료에 울릉군이 없어 21대에서 제외</li><li>18대 원본 이미지는 주최 측 아카이브에 일부 누락 표시가 있어 전수 대조 불가. 구시군별 분류·재확인 구분은 원본과 대조하지 못함</li></ul></div>
+</section>
+</div></div>
+</main>
+<footer class="dark"><div class="wrap"><span class="org"><i>지방자치</i>혁신연구원</span><p class="meta"><span>18~21대 대선 데이터 분석 컴피티션 출품작</span><span>2026. 12.</span></p><p>출처: 중앙선거관리위원회 개표 결과와 개표상황표, 주최 측 공개 아카이브(K18to21Election2, 커밋 f69eca3).</p><p>코드 작성과 원본 판독, 문장 초안에 AI(Claude)를, 검토에 Codex와 Gemini를 썼습니다. 수치는 공개한 코드로 다시 계산할 수 있습니다.</p></div></footer>
+<div id="tip" role="status"></div>
+<script id="data" type="application/json">__DATA__</script>
+<script>
+const D=JSON.parse(document.getElementById('data').textContent),Y=[18,19,20,21],YR={18:2012,19:2017,20:2022,21:2025},P=Object.keys(D.pairs),$=id=>document.getElementById(id);
+const lab=p=>p.replace('-','→')+'대',f2=v=>v.toFixed(2),name=d=>d.s===d.g?d.s:d.s+' '+d.g,tip=$('tip');
+const near=new Set(['18-19','19-20','20-21']);
+let pair='20-21',mode=1,sel=D.dist.findIndex(d=>d.s==='서울'&&d.g==='종로구');
+function showTip(e,h){tip.textContent='';h.forEach((t,i)=>{if(i)tip.append(document.createElement('br'));tip.append(t)});tip.style.opacity=1;tip.style.left=Math.max(8,Math.min(innerWidth-tip.offsetWidth-8,e.clientX+14))+'px';tip.style.top=Math.max(8,e.clientY-tip.offsetHeight-10)+'px'}
+const hide=()=>tip.style.opacity=0;addEventListener('scroll',hide,{passive:true});
+const table=(h,rows)=>'<table><thead><tr>'+h.map((t,i)=>`<th class="${i?'n':''}">${t}</th>`).join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map((t,i)=>`<td class="${i?'n':''}">${t}</td>`).join('')+'</tr>').join('')+'</tbody></table>';
+function hero(){const o=[...P].sort((a,b)=>near.has(b)-near.has(a)),x=v=>110+v*700;let s='';o.forEach((p,i)=>{const y=30+i*40+(i>2?34:0),r=D.res.main[p].r;s+=`<text x="0" y="${y+5}" style="font-size:17px">${lab(p)}</text><rect x="110" y="${y-8}" width="${r*700}" height="16" rx="3" fill="${near.has(p)?'#f4f4f4':'none'}" stroke="#f4f4f4" stroke-width="1.5"/><text class="k" x="${x(r)+12}" y="${y+6}" style="font-size:18px">${f2(r)}</text>`});
+ $('hero').innerHTML=`<svg viewBox="0 0 440 286" role="img" aria-label="연속한 선거 쌍의 통제 상관 0.32에서 0.37, 건너뛴 쌍 0.11에서 0.18"><text x="110" y="10" style="font-size:14px">연속한 선거</text>${s}<text x="110" y="164" style="font-size:14px">건너뛴 선거</text></svg>`}
+function forest(){const m=innerWidth<640,W=m?420:1100,L=m?78:120,R=W-(m?16:40),x=v=>L+(v+.1)/.9*(R-L),H=P.length*62+44;let s='';
+ [0,.2,.4,.6,.8].forEach(v=>s+=`<line x1="${x(v)}" x2="${x(v)}" y1="10" y2="${H-34}" stroke="${v?'var(--border)':'var(--text)'}"/><text x="${x(v)}" y="${H-12}" text-anchor="middle">${v}</text>`);
+ P.forEach((p,i)=>{const y=38+i*62,a=D.res.main[p],b=D.res.strat[p];s+=`<g data-p="${p}"><rect x="0" y="${y-30}" width="${W}" height="60" fill="transparent"/><text class="k" x="0" y="${y+5}" style="font-size:16px">${lab(p)}</text><line x1="${x(a.lo)}" x2="${x(a.hi)}" y1="${y-7}" y2="${y-7}" stroke="var(--accent)" stroke-width="2"/><circle cx="${x(a.r)}" cy="${y-7}" r="7" fill="var(--accent)" stroke="var(--bg)" stroke-width="2"/><line x1="${x(a.raw)}" x2="${x(a.raw)}" y1="${y-17}" y2="${y+3}" stroke="var(--muted)" stroke-width="3"/>`+(b?`<line x1="${x(b.lo)}" x2="${x(b.hi)}" y1="${y+13}" y2="${y+13}" stroke="var(--accent)" stroke-width="2" stroke-dasharray="4 3"/><circle cx="${x(b.r)}" cy="${y+13}" r="6" fill="var(--bg)" stroke="var(--accent)" stroke-width="2"/>`:'')+'</g>'});
+ $('forest').innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="선거 쌍별 상관과 95% 구간. 같은 값은 아래 표에 있음">${s}</svg>`;
+ $('forest').querySelectorAll('g').forEach(g=>{const a=D.res.main[g.dataset.p],b=D.res.strat[g.dataset.p],h=[lab(g.dataset.p),`단순 ${f2(a.raw)}`,`통제 ${f2(a.r)} (${f2(a.lo)}~${f2(a.hi)})`].concat(b?[`층화 통제 ${f2(b.r)} (${f2(b.lo)}~${f2(b.hi)})`]:[]);g.onpointermove=e=>showTip(e,h);g.onpointerleave=hide})}
+const row=(p,a,t)=>[`${lab(p)} ${t}`,a.n,f2(a.raw),f2(a.r),`${f2(a.lo)}~${f2(a.hi)}`,a.holm<.001?'0.001 미만':(a.holm+1e-9).toFixed(3)];
+$('ftable').innerHTML=table(['선거 쌍','구시군','단순 상관','통제 상관','95% 구간','보정 p값'],P.map(p=>row(p,D.res.main[p],'합산')).concat(Object.keys(D.res.strat).map(p=>row(p,D.res.strat[p],'층화'))))+'<p class="note">상관은 로그 K 기준. 보정 p값은 합산 여섯 쌍, 층화 세 쌍에 각각 Holm 방법을 적용한 값.</p>';
+function scatter(){const q=D.pairs[pair],[a,b]=pair.split('-'),r=D.res.main[pair],m=innerWidth<640,W=m?420:760,H=m?420:560,l=m?46:56,bt=H-48,X=mode?q.x:q.i.map(i=>Math.log(D.dist[i].k[a])),Z=mode?q.y:q.i.map(i=>Math.log(D.dist[i].k[b]));
+ const ext=v=>{const lo=Math.min(...v),hi=Math.max(...v),g=(hi-lo)*.05;return[lo-g,hi+g]},ex=ext(X),ez=ext(Z),x=v=>l+(v-ex[0])/(ex[1]-ex[0])*(W-l-10),y=v=>bt-(v-ez[0])/(ez[1]-ez[0])*(bt-12);
+ const fmt=v=>mode?(v>0?'+':'')+v.toFixed(1):Math.exp(v).toFixed(1),tk=e=>(mode?[-.8,-.6,-.4,-.2,0,.2,.4,.6,.8]:[.6,.8,1,1.2,1.5,2,2.5,3].map(Math.log)).filter(v=>v>e[0]&&v<e[1]);let s='';
+ tk(ex).forEach(v=>s+=`<line x1="${x(v)}" x2="${x(v)}" y1="12" y2="${bt}" stroke="var(--border)"/><text x="${x(v)}" y="${bt+20}" text-anchor="middle">${fmt(v)}</text>`);tk(ez).forEach(v=>s+=`<line x1="${l}" x2="${W-10}" y1="${y(v)}" y2="${y(v)}" stroke="var(--border)"/><text x="${l-8}" y="${y(v)+4}" text-anchor="end">${fmt(v)}</text>`);
+ const pt=(i,j)=>`<circle class="pt${i===sel?' on':''}" data-i="${i}" cx="${x(X[j]).toFixed(1)}" cy="${y(Z[j]).toFixed(1)}" r="${i===sel?9:5}"/>`,js=q.i.indexOf(sel);q.i.forEach((i,j)=>{if(i!==sel)s+=pt(i,j)});
+ if(js>=0){const end=x(X[js])>W-150;s+=pt(sel,js)+`<text class="k" x="${x(X[js])+(end?-14:14)}" y="${y(Z[js])+5}" text-anchor="${end?'end':'start'}" style="paint-order:stroke;stroke:var(--bg);stroke-width:4px">${name(D.dist[sel])}</text>`}
+ $('sc').innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${lab(pair)} 구시군 산점도, 상관 ${f2(mode?r.r:r.raw)}">${s}<text x="${W-10}" y="${H-6}" text-anchor="end">${a}대 ${mode?'로그 K 잔차':'K'}</text><text x="${l}" y="4">${b}대 ${mode?'로그 K 잔차':'K'}</text></svg>`;
+ $('sccap').textContent=mode?'그림 2. 구도·재확인표 비율·규모·시도로 설명되지 않고 남은 로그 K. 0은 비슷한 조건의 지역과 같은 수준.':'그림 2. 통제하지 않은 구시군별 K(로그 간격 눈금).';
+ $('bigr').textContent=f2(mode?r.r:r.raw);$('bigt').textContent=mode?`${lab(pair)} 통제 상관. 95% 구간 ${f2(r.lo)}~${f2(r.hi)}, ${r.holm<.05?'여섯 쌍 보정 후 5% 수준에서 유의':'여섯 쌍 보정 후 유의하지 않음'}. 구시군 ${r.n}곳.`:`${lab(pair)} 단순 상관. 득표 구도가 비슷하게 유지된 영향이 섞인 값. 구시군 ${r.n}곳.`;
+ $('sc').querySelectorAll('.pt').forEach(c=>{const i=+c.dataset.i,d=D.dist[i];c.onpointermove=c.onclick=e=>showTip(e,[name(d),`${a}대 K ${f2(d.k[a])}`,`${b}대 K ${f2(d.k[b])}`]);c.onpointerleave=hide})}
+const S={};Y.forEach(y=>S[y]=D.dist.map(d=>d.k[y]).filter(v=>v!=null).sort((a,b)=>a-b));const qt=(y,p)=>S[y][Math.round(p*(S[y].length-1))];
+function look(){const d=D.dist[sel],m=innerWidth<640,W=m?420:760,H=340,ks=Y.map(y=>d.k[y]).filter(v=>v!=null),lo=Math.log(Math.min(.8,...ks)*.95),hi=Math.log(Math.max(2.2,...ks)*1.05),x=y=>70+(YR[y]-2012)/13*(W-140),yy=v=>300-(Math.log(v)-lo)/(hi-lo)*280;let s='';
+ [.5,.75,1,1.5,2,3,4].filter(v=>Math.log(v)>lo&&Math.log(v)<hi).forEach(v=>s+=`<line x1="34" x2="${W}" y1="${yy(v)}" y2="${yy(v)}" stroke="${v===1?'var(--text)':'var(--border)'}"/><text x="26" y="${yy(v)+4}" text-anchor="end">${v}</text>`);
+ Y.forEach(y=>s+=`<rect x="${x(y)-20}" width="40" y="${yy(qt(y,.9))}" height="${yy(qt(y,.1))-yy(qt(y,.9))}" fill="var(--tone)"/><line x1="${x(y)-20}" x2="${x(y)+20}" y1="${yy(D.nat[y].median)}" y2="${yy(D.nat[y].median)}" stroke="var(--muted)" stroke-width="2"/><text x="${x(y)}" y="${m?320:328}" text-anchor="middle">${y}대${m?`<tspan x="${x(y)}" dy="17">${YR[y]}</tspan>`:" "+YR[y]}</text>`);
+ Y.slice(1).forEach((y,i)=>{const p=Y[i];if(d.k[p]!=null&&d.k[y]!=null)s+=`<line x1="${x(p)}" y1="${yy(d.k[p])}" x2="${x(y)}" y2="${yy(d.k[y])}" stroke="var(--accent)" stroke-width="2"/>`});
+ Y.forEach(y=>{if(d.k[y]!=null)s+=`<circle cx="${x(y)}" cy="${yy(d.k[y])}" r="7" fill="var(--accent)" stroke="var(--bg)" stroke-width="2"/><text class="k" x="${x(y)+12}" y="${yy(d.k[y])-10}" style="font-size:15px;paint-order:stroke;stroke:var(--bg);stroke-width:4px">${f2(d.k[y])}</text>`});
+ $('line').innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${name(d)} 선거별 K">${s}</svg>`;
+ $('ltable').innerHTML=table(['선거','K','높은 순위','재확인표(두 후보)'],Y.map(y=>d.k[y]==null?[`${y}대`,'제외','',' ']:[`${y}대`,f2(d.k[y]),`${S[y].filter(v=>v>d.k[y]).length+1} / ${S[y].length}`,(d.t[y][0]+d.t[y][1]).toLocaleString()]))+'<p class="note">「제외」는 자료가 없거나 구역 이름·경계가 이어지지 않는 경우, 20대에서 공식 득표와 2% 이상 다르거나 주최 측이 제외를 권고한 경우.</p>'}
+const so=[...new Set(D.dist.map(d=>d.s))];$('sido').innerHTML=so.map(s=>`<option>${s}</option>`).join('');
+function gus(){$('gu').innerHTML=D.dist.map((d,i)=>[d,i]).filter(([d])=>d.s===$('sido').value).map(([d,i])=>`<option value="${i}">${d.g}</option>`).join('')}
+$('sido').value='서울';gus();$('gu').value=sel;const pick=()=>{sel=+$('gu').value;look();scatter();mark()};$('sido').onchange=()=>{gus();pick()};$('gu').onchange=pick;
+$('pbtn').innerHTML=P.map(p=>`<button data-p="${p}" aria-pressed="${p===pair}">${lab(p)}</button>`).join('');
+const press=(box,b)=>box.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+$('pbtn').onclick=e=>{const b=e.target.closest('button');if(b){pair=b.dataset.p;press($('pbtn'),b);scatter()}};$('mbtn').onclick=e=>{const b=e.target.closest('button');if(b){mode=+b.dataset.m;press($('mbtn'),b);scatter()}};
+const full=D.dist.map((d,i)=>i).filter(i=>Y.every(y=>D.dist[i].k[y]!=null));$('ns').textContent=full.length;
+const span=q=>{const v=P.filter(q).map(p=>D.res.main[p].r);return f2(Math.min(...v))+'~'+f2(Math.max(...v))};$('rn').textContent=span(p=>near.has(p));$('rf').textContent=span(p=>!near.has(p));
+let first=true;
+function strands(){const m=innerWidth<640,W=m?420:820,H=m?400:660,all=full.flatMap(i=>Y.map(y=>Math.log(D.dist[i].k[y]))),lo=Math.min(...all),hi=Math.max(...all),x=j=>(m?22:34)+j*(W-(m?62:84))/3,yy=v=>H-44-(v-lo)/(hi-lo)*(H-64);
+ const line=i=>Y.map((y,j)=>{const v=yy(Math.log(D.dist[i].k[y]));if(!j)return`M${x(0)} ${v.toFixed(1)}`;const c=(x(j)+x(j-1))/2,u=yy(Math.log(D.dist[i].k[Y[j-1]]));return`C${c} ${u.toFixed(1)} ${c} ${v.toFixed(1)} ${x(j)} ${v.toFixed(1)}`}).join('');
+ let s='';[1,1.5,2,3].filter(v=>Math.log(v)>lo&&Math.log(v)<hi).forEach(v=>s+=`<line x1="${x(0)}" x2="${x(3)}" y1="${yy(Math.log(v))}" y2="${yy(Math.log(v))}" stroke="#111" stroke-opacity="${v===1?.7:.14}"${v===1?' stroke-dasharray="3 5"':''}/><text x="${x(3)+10}" y="${yy(Math.log(v))+5}">K ${v}</text>`);
+ Y.forEach((y,j)=>s+=`<text x="${x(j)}" y="${H-8}" text-anchor="${j?j>2?'end':'middle':'start'}">${y}대 ${YR[y]}</text>`);
+ $('strands').innerHTML=`<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="구시군 ${full.length}곳의 K가 네 선거에서 변한 모습. 지역별 값은 우리 지역 K에서 조회 가능">${s}<g class="${first?'draw':''}">${full.map((i,n)=>`<path pathLength="1" data-i="${i}" d="${line(i)}" style="animation-delay:${(n%40)*12}ms"/>`).join('')}</g></svg>`;first=false;mark();
+ const v=$('strands').firstChild,find=e=>{const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(v.getScreenCTM().inverse()),w=(x(3)-x(0))/3,j=Math.max(0,Math.min(2,Math.floor((p.x-x(0))/w))),t=Math.max(0,Math.min(1,(p.x-x(j))/w)),e3=t*t*(3-2*t);let b=-1,bd=24;full.forEach(i=>{const k=D.dist[i].k,h=yy(Math.log(k[Y[j]]))*(1-e3)+yy(Math.log(k[Y[j+1]]))*e3,d=Math.abs(h-p.y);if(d<bd){bd=d;b=i}});return b};
+ const clear=()=>v.querySelectorAll('.hov').forEach(c=>c.classList.remove('hov'));
+ v.onpointermove=e=>{clear();const i=find(e);if(i<0)return hide();v.querySelector(`[data-i="${i}"]`).classList.add('hov');showTip(e,[name(D.dist[i]),...Y.map(y=>`${y}대 K ${f2(D.dist[i].k[y])}`)])};v.onpointerleave=()=>{clear();hide()};
+ v.onclick=e=>{const i=find(e);if(i>=0){$('sido').value=D.dist[i].s;gus();$('gu').value=i;pick()}}}
+function mark(){$('who').textContent=name(D.dist[sel])+(full.includes(sel)?'':'(자료가 빠진 선거가 있어 선 없음)');$('strands').querySelectorAll('.on').forEach(c=>c.classList.remove('on'));const c=$('strands').querySelector(`[data-i="${sel}"]`);if(c){c.classList.add('on');c.parentNode.append(c)}}
+const st=$('state'),calm=matchMedia('(prefers-reduced-motion:reduce)');st.innerHTML=st.textContent.split(' ').map(w=>`<span>${w}</span>`).join(' ');const ws=[...st.children];
+function fill(){const r=st.getBoundingClientRect(),t=calm.matches?1:Math.max(0,Math.min(1,(innerHeight*.88-r.top)/(innerHeight*.5+r.height*.4)));ws.forEach((w,i)=>{const a=Math.max(0,Math.min(1,(t*(ws.length+3)-i)/3)),c=Math.round(118+a*126);w.style.color=`rgb(${c},${c},${c})`})}
+addEventListener('scroll',fill,{passive:true});addEventListener('resize',fill);fill();
+const draw=()=>{strands();forest();scatter();look()};hero();draw();let w=innerWidth<640;addEventListener('resize',()=>{if(w!==(innerWidth<640)){w=!w;draw()}});
+</script>
+</body>
+</html>

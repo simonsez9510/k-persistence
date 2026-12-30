@@ -1,0 +1,58 @@
+{
+ "a18.csv": {
+  "url": "https://storage.googleapis.com/k18-archive/data.csv",
+  "sha256": "c3888b988705d0cdc6bc767d8ef97f0e685ee08b05dad6599dba8521e13e3499"
+ },
+ "r18.csv": {
+  "url": "https://storage.googleapis.com/k18-archive/results/results.csv",
+  "sha256": "123fc57af63204234fadcf962e82ca0e8238fbdd4fb0d47dbdf1ed45ee929441"
+ },
+ "a19.csv": {
+  "url": "https://storage.googleapis.com/k19-archive/data.csv",
+  "sha256": "b4ce502d3d2c06e0a76c39ed1124924a3b25dd4ed23dc861bf00dcd876a2f690"
+ },
+ "r19.csv": {
+  "url": "https://storage.googleapis.com/k19-archive/results/results.csv",
+  "sha256": "281f71d05b48638ff9eb64cc814c19c0a98846f61ec80d8fa1aca4b7fdfd972b"
+ },
+ "d20.csv": {
+  "url": "https://storage.googleapis.com/k20-tally-archive/results/digitization.csv",
+  "sha256": "20c88ba819d3d127745a553c866247267923ec3d414e824a0de402538b43a469"
+ },
+ "r20.csv": {
+  "url": "https://storage.googleapis.com/k20-tally-archive/results/results.csv",
+  "sha256": "720b6f4ff0e49dc786f030c2f263d68b6aac2eb5307cfb365164cb6f403c21e0"
+ },
+ "d21.csv": {
+  "url": "https://storage.googleapis.com/k21-tally-archive/results/digitization.csv",
+  "sha256": "7ca5ffde34fee12f569eef546af5e2d4ed5619a374ccc9efe82bb7c0252b10ab"
+ },
+ "r21.csv": {
+  "url": "https://storage.googleapis.com/k21-tally-archive/results/results.csv",
+  "sha256": "a50a897a73f38226d36daa48e2745b29aa962a96c4ac02ed6645a5ca651a38ca"
+ },
+ "k21_precinct_classified_recheck.csv": {
+  "url": "https://raw.githubusercontent.com/sechan9999/K18to21Election2/f69eca3ce5af1a445452160e253ba9e9316f0cc1/corrected_data/k21_precinct_classified_recheck.csv",
+  "sha256": "834fce20ae8d304ac9b2b378c328c21d23218c254aa37b7c6eeeccfed1fcc9b4"
+ },
+ "nec18_newstapa_district.csv": {
+  "url": "https://raw.githubusercontent.com/sechan9999/K18to21Election2/f69eca3ce5af1a445452160e253ba9e9316f0cc1/corrected_data/nec18_newstapa_district.csv",
+  "sha256": "f65233538a684f68823411d86670f7543add52a1662594b556e6a91f8bc71d03"
+ },
+ "nec19_classifier_district.csv": {
+  "url": "https://raw.githubusercontent.com/sechan9999/K18to21Election2/f69eca3ce5af1a445452160e253ba9e9316f0cc1/corrected_data/nec19_classifier_district.csv",
+  "sha256": "92f6f691fdc43bb8c0597212f5ec2dcafb69a194037f55ff789c560d9829c8eb"
+ },
+ "pe18res_corrected.csv": {
+  "url": "https://raw.githubusercontent.com/sechan9999/K18to21Election2/f69eca3ce5af1a445452160e253ba9e9316f0cc1/corrected_data/pe18res_corrected.csv",
+  "sha256": "4c8fe6a3f5e4f5d7e94d7cfd421ed26c5415041109971bb70a105b9115ca4629"
+ },
+ "pe19res_corrected.csv": {
+  "url": "https://raw.githubusercontent.com/sechan9999/K18to21Election2/f69eca3ce5af1a445452160e253ba9e9316f0cc1/corrected_data/pe19res_corrected.csv",
+  "sha256": "d91a893f871ba8075a62fc3ef0683f74d5f0ce69ebb916693966a7c4213b30a6"
+ },
+ "pe20res_corrected.csv": {
+  "url": "https://raw.githubusercontent.com/sechan9999/K18to21Election2/f69eca3ce5af1a445452160e253ba9e9316f0cc1/corrected_data/pe20res_corrected.csv",
+  "sha256": "05cdff44d6c370d07e61211c09c694a0bf9b6a43e8c9d14e8ab5356a56e2df04"
+ }
+}
